@@ -263,8 +263,49 @@ export function ResultsDashboard({
               )}
             </div>
 
-            {/* Top 3 Model Options Table */}
-            <div className="mt-4 overflow-x-auto">
+            {/* Top 3 Model Options: stacked cards on mobile, full table on md+ */}
+            <div className="mt-4 space-y-2.5 md:hidden">
+              <div className="text-xs font-medium text-zinc-600">
+                Top 3 Eligible Models
+              </div>
+              {line.topThreeOptions.map((opt, optIdx) => (
+                <div
+                  key={opt.modelId}
+                  className={`rounded-lg border p-3 text-xs ${
+                    optIdx === 0
+                      ? "border-indigo-200 bg-indigo-50/40"
+                      : "border-zinc-200 bg-white"
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="font-semibold text-zinc-950">
+                        {opt.modelName}
+                      </div>
+                      <div className="text-zinc-600">
+                        {opt.providerName} · {getTierLabel(opt.tierForTask)}
+                      </div>
+                    </div>
+                    {optIdx === 0 && (
+                      <span className="shrink-0 whitespace-nowrap rounded bg-indigo-100 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-800">
+                        Best fit
+                      </span>
+                    )}
+                  </div>
+                  <div className="mt-2 flex items-center gap-4 font-mono tabular-nums">
+                    <span className="text-zinc-700">
+                      List: {formatUsd(opt.uncachedMonthlyCost)}
+                    </span>
+                    <span className="font-semibold text-emerald-700">
+                      Cache+Batch: {formatUsd(opt.optimisedMonthlyCost)}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-zinc-700">{opt.tradeOff}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-4 hidden overflow-x-auto md:block">
               <table className="w-full border-collapse text-left text-xs">
                 <thead>
                   <tr className="border-b border-zinc-200 text-zinc-600">
@@ -299,7 +340,7 @@ export function ResultsDashboard({
                           ({opt.providerName})
                         </span>
                         {optIdx === 0 && (
-                          <span className="ml-1.5 rounded bg-indigo-100 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-800">
+                          <span className="ml-1.5 inline-block whitespace-nowrap rounded bg-indigo-100 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-800">
                             Best fit
                           </span>
                         )}
