@@ -75,3 +75,4 @@ npm run build
 - Customer conversations: [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md)
 - Landing page copy: [LANDING_COPY.md](LANDING_COPY.md)
 - Product metrics: [METRICS.md](METRICS.md)
+- Bonus launch post & X thread: [LAUNCH_POST.md](LAUNCH_POST.md)

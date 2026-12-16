@@ -14,7 +14,7 @@ Full CI verification (lint + TypeScript + tests):
 npm run lint && npm run typecheck && npm test
 ```
 
-## Test Inventory (13 Tests Total)
+## Test Inventory (16 Tests Total)
 
 ### 1. Deterministic Cost Engine — `tests/cost-engine.test.ts` (8 tests)
 
@@ -47,3 +47,12 @@ npm run lint && npm run typecheck && npm test
     Verifies negative `requestsPerMonth` and `repeatedPrefixShare > 1` are blocked by Zod schema validation.
 13. **`enforces intake length limits and lead honeypot abuse guard`**
     Verifies `IntakeRequestSchema` rejects inputs > 1,500 chars and `SaveReportRequestSchema` rejects bot submissions with a non-empty `website` honeypot field.
+
+### 3. Console CSV Usage Import — `tests/csv-import.test.ts` (3 tests)
+
+14. **`parses an OpenAI-style multi-day CSV export and scales to a 30-day monthly run rate`**
+    Verifies CSV aggregation across models and automatic 30-day normalization from partial multi-day exports.
+15. **`parses an Anthropic-style CSV export including cache_read_input_tokens`**
+    Verifies Anthropic token/cache column mapping and accurate `repeatedPrefixShare` inference.
+16. **`rejects empty or invalid CSV missing required columns`**
+    Confirms graceful error feedback when uploaded CSV files lack model or token columns.
