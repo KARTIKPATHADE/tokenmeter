@@ -1,8 +1,9 @@
 "use client";
 
-import { Calculator, CheckCircle2, RotateCcw, Sparkles } from "lucide-react";
+import { Calculator, CheckCircle2, RotateCcw, Sparkles, Upload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { calculateWorkloadReport } from "@/lib/engine/calculator";
+import { parseUsageCsv } from "@/lib/import/csv-usage";
 import { WORKLOAD_PRESETS } from "@/lib/models/presets";
 import { WorkloadLineInput, WorkloadReportResult } from "@/lib/models/types";
 import { WorkloadSubmissionSchema } from "@/lib/schemas/workload";
@@ -41,6 +42,7 @@ export function AuditWorkbench() {
 
   const editorRef = useRef<HTMLElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
+  const csvInputRef = useRef<HTMLInputElement>(null);
 
   // Restore saved form state from localStorage across page reloads
   useEffect(() => {
@@ -200,6 +202,41 @@ export function AuditWorkbench() {
       ?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
+  async function handleCsvFileSelected(
+    e: React.ChangeEvent<HTMLInputElement>
+  ) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    if (file.size > 1_000_000) {
+      setValidationError("CSV file must be 1 MB or smaller.");
+      return;
+    }
+
+    try {
+      const text = await file.text();
+      const parsed = parseUsageCsv(text);
+      if (!parsed.ok) {
+        setValidationError(parsed.error);
+        return;
+      }
+
+      setLines(parsed.lines);
+      setReport(null);
+      setFallbackNotice(null);
+      setIntakeError(null);
+      setValidationError(null);
+      setReviewBanner({
+        assumptionsSummary: parsed.summary,
+        modelUsed: "Console CSV Import",
+      });
+      editorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch {
+      setValidationError("Unable to read the selected CSV file.");
+    }
+  }
+
   return (
     <div className="mx-auto w-full max-w-6xl space-y-10 px-4 py-8 sm:px-6 sm:py-12">
       {/* Hero */}
@@ -288,14 +325,32 @@ export function AuditWorkbench() {
                 Together AI (Llama), and Groq. Saved automatically across reloads.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={handleReset}
-              className="inline-flex items-center gap-1.5 self-start rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
-            >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              Reset Form
-            </button>
+            <div className="flex flex-wrap items-center gap-2 self-start">
+              <input
+                ref={csvInputRef}
+                type="file"
+                accept=".csv,text/csv"
+                onChange={handleCsvFileSelected}
+                className="sr-only"
+                aria-label="Import OpenAI or Anthropic usage CSV"
+              />
+              <button
+                type="button"
+                onClick={() => csvInputRef.current?.click()}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 hover:bg-zinc-50"
+              >
+                <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                Import Usage CSV
+              </button>
+              <button
+                type="button"
+                onClick={handleReset}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                Reset Form
+              </button>
+            </div>
           </div>
 
           {reviewBanner && (

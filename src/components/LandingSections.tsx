@@ -101,6 +101,36 @@ export function LandingSections() {
           ))}
         </dl>
       </section>
+
+      {/* Embeddable Widget Callout */}
+      <section
+        aria-labelledby="embed-widget-heading"
+        className="rounded-xl border border-zinc-200 bg-white p-5 shadow-xs sm:p-6"
+      >
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2
+              id="embed-widget-heading"
+              className="text-base font-semibold text-zinc-950"
+            >
+              Embed TokenMeter in a Blog Post or Newsletter
+            </h2>
+            <p className="mt-1 text-sm text-zinc-600">
+              Drop this single script tag into any Markdown or HTML article to
+              render the interactive mini cost calculator inline.
+            </p>
+          </div>
+          <a
+            href="/embed"
+            className="shrink-0 rounded-lg border border-zinc-300 bg-zinc-50 px-3.5 py-2 text-xs font-medium text-zinc-900 hover:bg-zinc-100"
+          >
+            Preview /embed
+          </a>
+        </div>
+        <pre className="mt-3 overflow-x-auto rounded-lg bg-zinc-950 p-3 font-mono text-xs text-zinc-100">
+          <code>{`<script src="https://YOUR-TOKENMETER-URL/widget.js" async></script>`}</code>
+        </pre>
+      </section>
     </div>
   );
 }
