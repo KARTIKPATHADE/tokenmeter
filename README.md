@@ -31,6 +31,8 @@ Copy `.env.example` to `.env.local` and fill in your credentials (note: **all fe
 | `RESEND_API_KEY` | Optional locally | Resend API key for transactional report emails (`POST /api/reports`). |
 | `RESEND_FROM_EMAIL` | Optional | Verified sender address (defaults to `TokenMeter <onboarding@resend.dev>`). |
 | `NEXT_PUBLIC_APP_URL` | Recommended | Canonical production URL used for Open Graph tags and emailed report links. |
+| `CRON_SECRET` | Optional | Bearer token protecting `POST /api/alerts/recheck` for scheduled price-change alert runs. |
+| `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, etc. | Optional | Provider keys used only if visitors run optional side-by-side live spot-checks (`/api/spot-check`). |
 
 ### 3. Run locally & verify tests
 

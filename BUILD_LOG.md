@@ -19,12 +19,19 @@
 **Tomorrow:**
 - Deploy preview to Vercel with Neon + Resend + OpenAI keys, run live mobile Lighthouse audit (targeting Performance >= 85, Accessibility >= 90, Best Practices >= 90), and conduct first real customer interview.
 
-## Day 2 — YYYY-MM-DD
-**Hours worked:** 0 (Upcoming)
-**Shipped today:** [TODO: Log Day 2 work and commit on calendar day 2]
-**Learned:** ...
-**Stuck on:** ...
-**Tomorrow:** ...
+## Day 2 — 2026-12-17
+**Hours worked:** 2
+**Shipped today:**
+- Added Bonus **Live Side-by-Side Spot-Check** (`POST /api/spot-check`, `src/lib/ai/spot-check.ts`, `src/components/SpotCheckPanel.tsx`) with `400`-char prompt cap, `220` max output tokens, `3/hr` IP rate limit, atomic daily `$4.50` budget sharing, and honest per-provider key availability status.
+- Added Bonus **Price-Change Alert Runner** (`POST /api/alerts/recheck`, `src/lib/engine/price-alerts.ts`, `listPriceAlertSubscriptions` + `updateLeadSavingsSnapshot` in `src/lib/db/store.ts`, `sendPriceChangeAlertEmail` in `src/lib/email/resend.ts`) protected by `CRON_SECRET` bearer authentication.
+- Added `src/app/robots.ts` and 2 new unit tests (`tests/bonus-features.test.ts`, bringing total suite to 18 tests).
+**Learned:**
+- Separating `evaluatePriceChangeAlerts` as a pure deterministic diff over saved workload JSON allows re-running all alert subscribers cleanly in unit tests without live DB or Resend credentials.
+- Multi-provider spot-checks should fail cleanly per side (`unconfigured` status) rather than proxying one provider's model through another provider's API key.
+**Stuck on:**
+- Still need user's live GitHub remote, Vercel deployment + Neon/Resend/OpenAI env vars, mobile Lighthouse run on the live URL, and 3 real customer interviews.
+**Tomorrow:**
+- Push repo to GitHub, deploy preview to Vercel, test live OpenAI intake + Neon persistence + Resend emails end-to-end, and conduct customer conversations.
 
 ## Day 3 — YYYY-MM-DD
 **Hours worked:** 0 (Upcoming)

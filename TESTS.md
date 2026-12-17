@@ -14,7 +14,7 @@ Full CI verification (lint + TypeScript + tests):
 npm run lint && npm run typecheck && npm test
 ```
 
-## Test Inventory (16 Tests Total)
+## Test Inventory (18 Tests Total)
 
 ### 1. Deterministic Cost Engine — `tests/cost-engine.test.ts` (8 tests)
 
@@ -56,3 +56,10 @@ npm run lint && npm run typecheck && npm test
     Verifies Anthropic token/cache column mapping and accurate `repeatedPrefixShare` inference.
 16. **`rejects empty or invalid CSV missing required columns`**
     Confirms graceful error feedback when uploaded CSV files lack model or token columns.
+
+### 4. Live Spot-Check & Price-Change Alerts — `tests/bonus-features.test.ts` (2 tests)
+
+17. **`enforces 400-char prompt limit and valid catalog model IDs on SpotCheckRequestSchema`**
+    Verifies tight character bounds (`<= 400`) and strict catalog validation on live spot-check requests.
+18. **`flags price-alert subscribers when monthly savings shift by >= $5 and skips unchanged stacks`**
+    Exercises `evaluatePriceChangeAlerts()` to ensure price-drop re-evaluation detects `>= $5/mo` deltas without spamming unchanged subscribers.
