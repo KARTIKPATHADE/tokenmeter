@@ -407,3 +407,84 @@ export async function reconcileDailyAiBudget(
     }
   });
 }
+
+export interface PriceAlertSubscription {
+  leadId: string;
+  reportSlug: string;
+  email: string;
+  previousMonthlySavings: number;
+  previousOptimisedSpend: number;
+  workloadLines: WorkloadLineInput[];
+}
+
+export async function listPriceAlertSubscriptions(): Promise<
+  PriceAlertSubscription[]
+> {
+  const sql = getNeonSql();
+  if (sql) {
+    await ensurePostgresSchema();
+    const rows = await sql`
+      SELECT
+        l.id AS lead_id,
+        l.report_slug,
+        l.email,
+        l.monthly_savings_usd,
+        r.workload_json,
+        r.result_json
+      FROM leads l
+      INNER JOIN reports r ON r.slug = l.report_slug
+      WHERE l.wants_price_alerts = TRUE
+      ORDER BY l.created_at DESC
+      LIMIT 500
+    `;
+    return rows.map((row) => {
+      const resultJson = row.result_json as WorkloadReportResult;
+      return {
+        leadId: String(row.lead_id),
+        reportSlug: String(row.report_slug),
+        email: String(row.email),
+        previousMonthlySavings: Number(row.monthly_savings_usd),
+        previousOptimisedSpend: resultJson.totals.optimisedMonthlySpend,
+        workloadLines: row.workload_json as WorkloadLineInput[],
+      };
+    });
+  }
+
+  const store = await readLocalStore();
+  return store.leads
+    .filter((lead) => lead.wantsPriceAlerts && store.reports[lead.reportSlug])
+    .map((lead) => {
+      const report = store.reports[lead.reportSlug];
+      return {
+        leadId: lead.id,
+        reportSlug: lead.reportSlug,
+        email: lead.email,
+        previousMonthlySavings: lead.monthlySavingsUsd,
+        previousOptimisedSpend: report.result.totals.optimisedMonthlySpend,
+        workloadLines: report.workloadLines,
+      };
+    });
+}
+
+export async function updateLeadSavingsSnapshot(
+  leadId: string,
+  newMonthlySavings: number
+): Promise<void> {
+  const sql = getNeonSql();
+  if (sql) {
+    await ensurePostgresSchema();
+    await sql`
+      UPDATE leads
+      SET monthly_savings_usd = ${newMonthlySavings}
+      WHERE id = ${leadId}
+    `;
+    return;
+  }
+
+  await mutateLocalStore((store) => {
+    const target = store.leads.find((l) => l.id === leadId);
+    if (target) {
+      target.monthlySavingsUsd = newMonthlySavings;
+    }
+  });
+}

@@ -124,3 +124,61 @@ export async function sendReportEmail(params: {
     };
   }
 }
+
+export async function sendPriceChangeAlertEmail(params: {
+  to: string;
+  reportUrl: string;
+  previousMonthlySavings: number;
+  newMonthlySavings: number;
+  newAnnualSavings: number;
+}): Promise<SendReportEmailResult> {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  if (!apiKey) {
+    return {
+      sent: false,
+      skippedReason: "RESEND_API_KEY not configured",
+    };
+  }
+
+  const from =
+    process.env.RESEND_FROM_EMAIL?.trim() ||
+    "TokenMeter <onboarding@resend.dev>";
+
+  const resend = new Resend(apiKey);
+  const subject = `TokenMeter Price Alert: Updated savings ${formatUsd(params.newAnnualSavings)}/yr`;
+  const html = `
+    <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:600px;margin:0 auto;padding:24px;color:#09090b;background:#ffffff;">
+      <p style="font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:#6366f1;font-weight:700;margin:0 0 8px;">TokenMeter Price-Drop Alert</p>
+      <h1 style="font-size:22px;margin:0 0 12px;">Provider pricing changed for your audited stack</h1>
+      <p style="font-size:14px;color:#3f3f46;line-height:1.6;">
+        When you last saved your audit, potential savings were <strong>${formatUsd(params.previousMonthlySavings)}/mo</strong>.
+        Under updated provider rates, your potential savings are now <strong>${formatUsd(params.newMonthlySavings)}/mo</strong>
+        (<strong>${formatUsd(params.newAnnualSavings)}/yr</strong>).
+      </p>
+      <p style="margin:24px 0;">
+        <a href="${params.reportUrl}" style="display:inline-block;background:#09090b;color:#ffffff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600;">
+          View Saved Report
+        </a>
+      </p>
+    </div>
+  `;
+
+  try {
+    const response = await resend.emails.send({
+      from,
+      to: params.to,
+      subject,
+      html,
+      text: `Provider pricing changed for your TokenMeter stack. Updated potential savings: ${formatUsd(params.newMonthlySavings)}/mo (${formatUsd(params.newAnnualSavings)}/yr). View report: ${params.reportUrl}`,
+    });
+    if (response.error) {
+      return { sent: false, skippedReason: response.error.message };
+    }
+    return { sent: true, messageId: response.data?.id };
+  } catch (err) {
+    return {
+      sent: false,
+      skippedReason: err instanceof Error ? err.message : "Failed to send alert email",
+    };
+  }
+}
