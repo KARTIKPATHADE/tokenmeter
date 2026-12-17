@@ -12,10 +12,44 @@ export function extractClientIp(headers: Headers): string {
 }
 
 export async function checkEndpointRateLimit(
-  endpoint: "intake" | "reports",
+  endpoint: "intake" | "reports" | "spot_check",
   ip: string
 ): Promise<{ allowed: boolean; retryAfterSeconds: number }> {
   const sanitizedIp = ip.slice(0, 64);
+  if (endpoint === "spot_check") {
+    const hourly = await consumeRateLimitBucket(
+      `spot:h:${sanitizedIp}`,
+      3,
+      60 * 60 * 1000
+    );
+    if (!hourly.allowed) {
+      return {
+        allowed: false,
+        retryAfterSeconds: Math.max(
+          1,
+          Math.ceil((hourly.resetAtMs - Date.now()) / 1000)
+        ),
+      };
+    }
+
+    const daily = await consumeRateLimitBucket(
+      `spot:d:${sanitizedIp}`,
+      8,
+      24 * 60 * 60 * 1000
+    );
+    if (!daily.allowed) {
+      return {
+        allowed: false,
+        retryAfterSeconds: Math.max(
+          1,
+          Math.ceil((daily.resetAtMs - Date.now()) / 1000)
+        ),
+      };
+    }
+
+    return { allowed: true, retryAfterSeconds: 0 };
+  }
+
   if (endpoint === "intake") {
     const hourly = await consumeRateLimitBucket(
       `intake:h:${sanitizedIp}`,

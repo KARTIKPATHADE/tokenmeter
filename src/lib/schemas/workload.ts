@@ -130,5 +130,33 @@ export const SaveReportRequestSchema = z.object({
   website: z.string().max(0, "Spam detected").optional().default(""),
 });
 
+export const SpotCheckRequestSchema = z
+  .object({
+    prompt: z
+      .string()
+      .trim()
+      .min(5, "Please enter at least 5 characters to spot-check.")
+      .max(400, "Spot-check prompt is capped at 400 characters for cost safety."),
+    currentModelId: z.string().min(1).max(64),
+    recommendedModelId: z.string().min(1).max(64),
+  })
+  .superRefine((data, ctx) => {
+    if (!MODEL_BY_ID[data.currentModelId]) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `Unknown currentModelId: ${data.currentModelId}`,
+        path: ["currentModelId"],
+      });
+    }
+    if (!MODEL_BY_ID[data.recommendedModelId]) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `Unknown recommendedModelId: ${data.recommendedModelId}`,
+        path: ["recommendedModelId"],
+      });
+    }
+  });
+
 export type LlmIntakeResponse = z.infer<typeof LlmIntakeResponseSchema>;
 export type SaveReportRequest = z.infer<typeof SaveReportRequestSchema>;
+export type SpotCheckRequest = z.infer<typeof SpotCheckRequestSchema>;

@@ -3,6 +3,7 @@ import { formatUsd } from "@/lib/format";
 import { getTierLabel } from "@/lib/models/tiers";
 import { WorkloadReportResult } from "@/lib/models/types";
 import { LeverChart } from "./LeverChart";
+import { SpotCheckPanel } from "./SpotCheckPanel";
 
 interface ResultsDashboardProps {
   report: WorkloadReportResult;
@@ -365,6 +366,8 @@ export function ResultsDashboard({
           </article>
         ))}
       </section>
+
+      {!isPublicShareView && <SpotCheckPanel lines={lines} />}
     </div>
   );
 }
