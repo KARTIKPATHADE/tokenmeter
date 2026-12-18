@@ -31,7 +31,12 @@ interface LocalStoreShape {
   dailyAiUsage: Record<string, { spentUsd: number; requestCount: number }>;
 }
 
-const LOCAL_STORE_PATH = path.join(process.cwd(), ".data", "store.json");
+function getLocalStorePath(): string {
+  return (
+    process.env.TOKENMETER_LOCAL_STORE_PATH?.trim() ||
+    path.join(process.cwd(), ".data", "store.json")
+  );
+}
 
 let schemaPromise: Promise<void> | null = null;
 let localWriteLock: Promise<void> = Promise.resolve();
@@ -100,7 +105,7 @@ async function ensurePostgresSchema(): Promise<void> {
 
 async function readLocalStore(): Promise<LocalStoreShape> {
   try {
-    const raw = await readFile(LOCAL_STORE_PATH, "utf8");
+    const raw = await readFile(/*turbopackIgnore: true*/ getLocalStorePath(), "utf8");
     const parsed = JSON.parse(raw) as Partial<LocalStoreShape>;
     return {
       reports: parsed.reports ?? {},
@@ -125,8 +130,15 @@ async function mutateLocalStore<T>(
   const run = localWriteLock.then(async () => {
     const store = await readLocalStore();
     result = await mutator(store);
-    await mkdir(path.dirname(LOCAL_STORE_PATH), { recursive: true });
-    await writeFile(LOCAL_STORE_PATH, JSON.stringify(store, null, 2), "utf8");
+    const storePath = getLocalStorePath();
+    await mkdir(/*turbopackIgnore: true*/ path.dirname(storePath), {
+      recursive: true,
+    });
+    await writeFile(
+      /*turbopackIgnore: true*/ storePath,
+      JSON.stringify(store, null, 2),
+      "utf8"
+    );
   });
   localWriteLock = run.catch(() => undefined);
   await run;

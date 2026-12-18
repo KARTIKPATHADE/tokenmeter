@@ -1,4 +1,4 @@
-import { LlmModel, ProviderId, TaskType } from "./types";
+import { LlmModel, ProviderId, QualityRequirement, TaskType } from "./types";
 
 export const PRICING_CHECKED_DATE = "2026-12-16";
 
@@ -50,6 +50,12 @@ export const TASK_TYPE_LABELS: Record<TaskType, string> = {
   code_generation: "Code Generation",
   rag_qa: "RAG / Q&A",
   agentic: "Agentic / Multi-step",
+};
+
+export const QUALITY_REQUIREMENT_LABELS: Record<QualityRequirement, string> = {
+  must_stay_frontier: "Must stay frontier (Tier 1 only)",
+  good_enough: "Good enough is fine (Tier 1–2)",
+  cheapest_that_works: "Cheapest that works (Tier 3 where safe)",
 };
 
 export const MODEL_CATALOG: LlmModel[] = [

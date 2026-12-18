@@ -36,6 +36,10 @@ export function AuditWorkbench() {
   } | null>(null);
 
   const [report, setReport] = useState<WorkloadReportResult | null>(null);
+  const [reportVersion, setReportVersion] = useState(0);
+  const [calculatedSignature, setCalculatedSignature] = useState<string | null>(
+    null
+  );
   const [validationError, setValidationError] = useState<string | null>(null);
   const [defaultWantsCall, setDefaultWantsCall] = useState(false);
   const [defaultWantsAlerts, setDefaultWantsAlerts] = useState(false);
@@ -66,6 +70,8 @@ export function AuditWorkbench() {
               setLines(check.data.lines);
               if (parsed.hasCalculated) {
                 setReport(calculateWorkloadReport(check.data.lines));
+                setCalculatedSignature(JSON.stringify(check.data.lines));
+                setReportVersion((v) => v + 1);
               }
             }
           }
@@ -127,6 +133,7 @@ export function AuditWorkbench() {
       // Clear previous results so user explicitly reviews inferred fields BEFORE calculation
       setLines(payload.lines);
       setReport(null);
+      setCalculatedSignature(null);
       setReviewBanner({
         assumptionsSummary: payload.assumptionsSummary,
         modelUsed: payload.modelUsed,
@@ -155,6 +162,8 @@ export function AuditWorkbench() {
 
     const nextReport = calculateWorkloadReport(parsed.data.lines);
     setReport(nextReport);
+    setCalculatedSignature(JSON.stringify(parsed.data.lines));
+    setReportVersion((v) => v + 1);
     setReviewBanner(null);
     setDefaultWantsCall(nextReport.savingsBand === "high");
     setDefaultWantsAlerts(nextReport.isAlreadyEfficient);
@@ -175,6 +184,8 @@ export function AuditWorkbench() {
     setValidationError(null);
     const nextReport = calculateWorkloadReport(preset.lines);
     setReport(nextReport);
+    setCalculatedSignature(JSON.stringify(preset.lines));
+    setReportVersion((v) => v + 1);
     setDefaultWantsCall(nextReport.savingsBand === "high");
     setDefaultWantsAlerts(nextReport.isAlreadyEfficient);
   }
@@ -183,6 +194,7 @@ export function AuditWorkbench() {
     setDescription(defaultPreset.plainEnglishExample);
     setLines(defaultPreset.lines);
     setReport(null);
+    setCalculatedSignature(null);
     setReviewBanner(null);
     setFallbackNotice(null);
     setIntakeError(null);
@@ -224,6 +236,7 @@ export function AuditWorkbench() {
 
       setLines(parsed.lines);
       setReport(null);
+      setCalculatedSignature(null);
       setFallbackNotice(null);
       setIntakeError(null);
       setValidationError(null);
@@ -273,7 +286,7 @@ export function AuditWorkbench() {
 
         {/* One-Click Presets */}
         <div className="pt-2">
-          <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">
+          <p className="text-xs font-medium uppercase tracking-wide text-zinc-600">
             Or load an instant benchmark scenario:
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
@@ -416,7 +429,28 @@ export function AuditWorkbench() {
       {/* Results & Lead Capture (shown ONLY after calculation) */}
       {report && (
         <div ref={resultsRef} className="space-y-8 border-t border-zinc-200 pt-8 scroll-mt-16">
+          {calculatedSignature !== null &&
+            JSON.stringify(lines) !== calculatedSignature && (
+              <div
+                role="status"
+                className="flex flex-col gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <span>
+                  Workload lines were edited after this calculation. Recalculate
+                  to update your savings numbers and shareable snapshot.
+                </span>
+                <button
+                  type="button"
+                  onClick={handleCalculate}
+                  className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-amber-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-amber-950"
+                >
+                  <Calculator className="h-3.5 w-3.5" aria-hidden="true" />
+                  Recalculate Now
+                </button>
+              </div>
+            )}
           <ResultsDashboard
+            key={`results-${reportVersion}`}
             report={report}
             onRequestMeterlineCall={() =>
               scrollToSaveForm({ call: true })
@@ -426,6 +460,7 @@ export function AuditWorkbench() {
             }
           />
           <SaveReportPanel
+            key={`save-${reportVersion}`}
             lines={lines}
             report={report}
             wantsMeterlineCall={defaultWantsCall}

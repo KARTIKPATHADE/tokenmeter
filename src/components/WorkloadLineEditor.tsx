@@ -5,6 +5,7 @@ import {
   getModelsByProvider,
   MODEL_BY_ID,
   PROVIDER_META,
+  QUALITY_REQUIREMENT_LABELS,
   TASK_TYPE_LABELS,
 } from "@/lib/models/catalog";
 import {
@@ -20,12 +21,6 @@ interface WorkloadLineEditorProps {
   onChange: (nextLines: WorkloadLineInput[]) => void;
   onFocusReviewBanner?: boolean;
 }
-
-const QUALITY_LABELS: Record<QualityRequirement, string> = {
-  must_stay_frontier: "Must stay frontier (Tier 1 only)",
-  good_enough: "Good enough is fine (Tier 1–2)",
-  cheapest_that_works: "Cheapest that works (Tier 3 where safe)",
-};
 
 function InferredTag({ show }: { show: boolean }) {
   if (!show) return null;
@@ -341,7 +336,7 @@ export function WorkloadLineEditor({
                 >
                   {QUALITY_REQUIREMENTS.map((q) => (
                     <option key={q} value={q}>
-                      {QUALITY_LABELS[q]}
+                      {QUALITY_REQUIREMENT_LABELS[q]}
                     </option>
                   ))}
                 </select>

@@ -1,4 +1,11 @@
+import Link from "next/link";
+
 export function LandingSections() {
+  const configuredUrl = process.env.NEXT_PUBLIC_APP_URL?.trim();
+  const embedOrigin =
+    configuredUrl && !configuredUrl.includes("localhost:3000")
+      ? configuredUrl.replace(/\/$/, "")
+      : "https://YOUR-TOKENMETER-URL";
   const sampleOutcomes = [
     {
       quote:
@@ -72,7 +79,7 @@ export function LandingSections() {
                 <div className="text-xs font-medium text-zinc-950">
                   {item.author}
                 </div>
-                <div className="text-[11px] text-zinc-500">{item.badge}</div>
+                <div className="text-[11px] text-zinc-600">{item.badge}</div>
               </figcaption>
             </figure>
           ))}
@@ -120,15 +127,15 @@ export function LandingSections() {
               render the interactive mini cost calculator inline.
             </p>
           </div>
-          <a
+          <Link
             href="/embed"
             className="shrink-0 rounded-lg border border-zinc-300 bg-zinc-50 px-3.5 py-2 text-xs font-medium text-zinc-900 hover:bg-zinc-100"
           >
             Preview /embed
-          </a>
+          </Link>
         </div>
         <pre className="mt-3 overflow-x-auto rounded-lg bg-zinc-950 p-3 font-mono text-xs text-zinc-100">
-          <code>{`<script src="https://YOUR-TOKENMETER-URL/widget.js" async></script>`}</code>
+          <code>{`<script src="${embedOrigin}/widget.js" async></script>`}</code>
         </pre>
       </section>
     </div>

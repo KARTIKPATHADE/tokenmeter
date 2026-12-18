@@ -1,7 +1,8 @@
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import { isPostgresConfigured } from "@/lib/db/store";
 
 export async function GET() {
+  await connection();
   return NextResponse.json({
     status: "ok",
     storage: isPostgresConfigured() ? "neon_postgres" : "local_fallback",

@@ -130,10 +130,22 @@ export interface CsvImportError {
   error: string;
 }
 
+function normalizeDateBucket(rawDate: string): string {
+  const trimmed = rawDate.trim();
+  if (!trimmed) return "";
+  if (/^\d{4}-\d{2}-\d{2}/.test(trimmed)) {
+    return trimmed.slice(0, 10);
+  }
+  if (/^\d{10}$/.test(trimmed)) {
+    return new Date(Number(trimmed) * 1000).toISOString().slice(0, 10);
+  }
+  return trimmed;
+}
+
 export function parseUsageCsv(
   csvText: string
 ): CsvImportResult | CsvImportError {
-  const trimmed = csvText.trim();
+  const trimmed = csvText.replace(/^\uFEFF/, "").trim();
   if (!trimmed) {
     return { ok: false, error: "CSV file is empty." };
   }
@@ -225,7 +237,8 @@ export function parseUsageCsv(
     if (inputTokens <= 0 && outputTokens <= 0) continue;
 
     const { modelId, wasAliased } = resolveCatalogModelId(rawModel);
-    const dateVal = dateCol >= 0 ? (cells[dateCol] ?? "").trim() : "";
+    const dateVal =
+      dateCol >= 0 ? normalizeDateBucket(cells[dateCol] ?? "") : "";
     if (dateVal) allDates.add(dateVal);
 
     const existing = buckets.get(modelId) ?? {

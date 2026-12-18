@@ -53,8 +53,8 @@ export async function POST(request: NextRequest) {
     });
     if (outcome.sent) {
       emailed += 1;
+      await updateLeadSavingsSnapshot(match.leadId, match.newMonthlySavings);
     }
-    await updateLeadSavingsSnapshot(match.leadId, match.newMonthlySavings);
   }
 
   return NextResponse.json({

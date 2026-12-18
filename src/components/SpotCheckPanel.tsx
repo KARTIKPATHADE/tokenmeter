@@ -162,7 +162,7 @@ export function SpotCheckPanel({ lines }: SpotCheckPanelProps) {
             >
               <div className="flex items-center justify-between gap-2 border-b border-zinc-200 pb-2">
                 <div>
-                  <div className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">
+                  <div className="text-[11px] font-medium uppercase tracking-wide text-zinc-600">
                     {roleLabel}
                   </div>
                   <div className="text-sm font-semibold text-zinc-950">

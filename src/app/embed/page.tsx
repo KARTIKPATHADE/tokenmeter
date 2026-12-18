@@ -5,7 +5,12 @@ import Link from "next/link";
 import { useState } from "react";
 import { calculateWorkloadReport } from "@/lib/engine/calculator";
 import { formatUsd } from "@/lib/format";
-import { getModelsByProvider } from "@/lib/models/catalog";
+import {
+  getModelsByProvider,
+  PROVIDER_META,
+  QUALITY_REQUIREMENT_LABELS,
+  TASK_TYPE_LABELS,
+} from "@/lib/models/catalog";
 import { ProviderId, QualityRequirement, TaskType } from "@/lib/models/types";
 import { PROVIDER_IDS, QUALITY_REQUIREMENTS, TASK_TYPES } from "@/lib/schemas/workload";
 
@@ -83,7 +88,7 @@ export default function EmbedWidgetPage() {
             >
               {PROVIDER_IDS.map((pid) => (
                 <option key={pid} value={pid}>
-                  {pid}
+                  {PROVIDER_META[pid].name}
                 </option>
               ))}
             </select>
@@ -115,9 +120,12 @@ export default function EmbedWidgetPage() {
               id="emb-req"
               type="number"
               min={1}
+              max={1_000_000_000}
               value={requestsPerMonth}
               onChange={(e) =>
-                setRequestsPerMonth(Math.max(1, Number(e.target.value) || 1))
+                setRequestsPerMonth(
+                  Math.min(1_000_000_000, Math.max(1, Number(e.target.value) || 1))
+                )
               }
               className="mt-1 block w-full rounded-md border border-zinc-300 px-2 py-1.5 font-mono tabular-nums"
             />
@@ -135,7 +143,7 @@ export default function EmbedWidgetPage() {
             >
               {TASK_TYPES.map((t) => (
                 <option key={t} value={t}>
-                  {t}
+                  {TASK_TYPE_LABELS[t]}
                 </option>
               ))}
             </select>
@@ -149,9 +157,12 @@ export default function EmbedWidgetPage() {
               id="emb-in"
               type="number"
               min={1}
+              max={1_000_000}
               value={avgInputTokens}
               onChange={(e) =>
-                setAvgInputTokens(Math.max(1, Number(e.target.value) || 1))
+                setAvgInputTokens(
+                  Math.min(1_000_000, Math.max(1, Number(e.target.value) || 1))
+                )
               }
               className="mt-1 block w-full rounded-md border border-zinc-300 px-2 py-1.5 font-mono tabular-nums"
             />
@@ -165,9 +176,12 @@ export default function EmbedWidgetPage() {
               id="emb-out"
               type="number"
               min={0}
+              max={500_000}
               value={avgOutputTokens}
               onChange={(e) =>
-                setAvgOutputTokens(Math.max(0, Number(e.target.value) || 0))
+                setAvgOutputTokens(
+                  Math.min(500_000, Math.max(0, Number(e.target.value) || 0))
+                )
               }
               className="mt-1 block w-full rounded-md border border-zinc-300 px-2 py-1.5 font-mono tabular-nums"
             />
@@ -188,7 +202,7 @@ export default function EmbedWidgetPage() {
           >
             {QUALITY_REQUIREMENTS.map((q) => (
               <option key={q} value={q}>
-                {q}
+                {QUALITY_REQUIREMENT_LABELS[q]}
               </option>
             ))}
           </select>

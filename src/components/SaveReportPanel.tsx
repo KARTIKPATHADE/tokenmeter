@@ -225,7 +225,7 @@ export function SaveReportPanel({
                 htmlFor="lead-company"
                 className="block text-sm font-medium text-zinc-800"
               >
-                Company Name <span className="text-zinc-500 font-normal">(optional, never public)</span>
+                Company Name <span className="text-zinc-600 font-normal">(optional, never public)</span>
               </label>
               <input
                 id="lead-company"
