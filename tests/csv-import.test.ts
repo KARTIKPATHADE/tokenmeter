@@ -45,4 +45,20 @@ describe("Console Usage CSV Import", () => {
     const bad = parseUsageCsv("foo,bar\n1,2");
     expect(bad.ok).toBe(false);
   });
+
+  it("strips UTF-8 BOM and deduplicates ISO timestamps into day buckets", () => {
+    const csvWithBom =
+      "\uFEFFaggregation_timestamp,model,n_requests,n_context_tokens_total,n_generated_tokens_total\n" +
+      "2026-12-01T08:00:00Z,gpt-4o,500,1000000,200000\n" +
+      "2026-12-01T21:15:00Z,gpt-4o,500,1000000,200000\n" +
+      "2026-12-02T10:00:00Z,gpt-4o,1000,2000000,400000";
+
+    const res = parseUsageCsv(csvWithBom);
+    expect(res.ok).toBe(true);
+    if (res.ok) {
+      expect(res.lines).toHaveLength(1);
+      // 2 distinct UTC dates -> scaled by 30/2 = 15x on 2,000 total requests = 30,000/mo
+      expect(res.lines[0].requestsPerMonth).toBe(30_000);
+    }
+  });
 });
