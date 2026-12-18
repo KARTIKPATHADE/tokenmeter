@@ -14,7 +14,7 @@ Full CI verification (lint + TypeScript + tests):
 npm run lint && npm run typecheck && npm test
 ```
 
-## Test Inventory (18 Tests Total)
+## Test Inventory (25 Tests Total)
 
 ### 1. Deterministic Cost Engine — `tests/cost-engine.test.ts` (8 tests)
 
@@ -48,7 +48,7 @@ npm run lint && npm run typecheck && npm test
 13. **`enforces intake length limits and lead honeypot abuse guard`**
     Verifies `IntakeRequestSchema` rejects inputs > 1,500 chars and `SaveReportRequestSchema` rejects bot submissions with a non-empty `website` honeypot field.
 
-### 3. Console CSV Usage Import — `tests/csv-import.test.ts` (3 tests)
+### 3. Console CSV Usage Import — `tests/csv-import.test.ts` (4 tests)
 
 14. **`parses an OpenAI-style multi-day CSV export and scales to a 30-day monthly run rate`**
     Verifies CSV aggregation across models and automatic 30-day normalization from partial multi-day exports.
@@ -56,10 +56,27 @@ npm run lint && npm run typecheck && npm test
     Verifies Anthropic token/cache column mapping and accurate `repeatedPrefixShare` inference.
 16. **`rejects empty or invalid CSV missing required columns`**
     Confirms graceful error feedback when uploaded CSV files lack model or token columns.
+17. **`strips UTF-8 BOM and deduplicates ISO timestamps into day buckets`**
+    Ensures Excel/OpenAI UTF-8 BOM headers parse cleanly and multiple intra-day timestamps aggregate into a single day before monthly scaling.
 
 ### 4. Live Spot-Check & Price-Change Alerts — `tests/bonus-features.test.ts` (2 tests)
 
-17. **`enforces 400-char prompt limit and valid catalog model IDs on SpotCheckRequestSchema`**
+18. **`enforces 400-char prompt limit and valid catalog model IDs on SpotCheckRequestSchema`**
     Verifies tight character bounds (`<= 400`) and strict catalog validation on live spot-check requests.
-18. **`flags price-alert subscribers when monthly savings shift by >= $5 and skips unchanged stacks`**
+19. **`flags price-alert subscribers when monthly savings shift by >= $5 and skips unchanged stacks`**
     Exercises `evaluatePriceChangeAlerts()` to ensure price-drop re-evaluation detects `>= $5/mo` deltas without spamming unchanged subscribers.
+
+### 5. API Route Handlers & Local Store Guards — `tests/api-routes.test.ts` (6 tests)
+
+20. **`GET /api/health reports live storage and integration flags`**
+    Verifies dynamic health endpoint output without external keys configured.
+21. **`POST /api/intake validates length and gracefully falls back when OpenAI is unconfigured`**
+    Confirms short inputs return `400` and missing `OPENAI_API_KEY` returns deterministic `{ fallback: true, reason: "ai_disabled" }`.
+22. **`POST /api/reports blocks honeypot bots, saves reports, and strips PII from public lookup`**
+    Verifies spam honeypot rejection (`400`), report creation (`201`), and complete exclusion of `email` and `companyName` in `getPublicReportBySlug()`.
+23. **`POST /api/spot-check validates prompt bounds and reports unconfigured provider keys safely`**
+    Verifies `>400`-char prompt rejection (`400`) and clean per-provider `unconfigured` responses (`200`).
+24. **`POST /api/alerts/recheck enforces CRON_SECRET auth and reports alert runs`**
+    Tests `503` when `CRON_SECRET` is unset, `401` on bad bearer token, and `200` on authorized rechecks.
+25. **`enforces exact daily AI budget boundary and reconciles refunds cleanly`**
+    Proves `reserveDailyAiBudget()` blocks requests once spend equals `$4.50` and `reconcileDailyAiBudget()` accurately credits back unused reservations.

@@ -33,12 +33,19 @@
 **Tomorrow:**
 - Push repo to GitHub, deploy preview to Vercel, test live OpenAI intake + Neon persistence + Resend emails end-to-end, and conduct customer conversations.
 
-## Day 3 — YYYY-MM-DD
-**Hours worked:** 0 (Upcoming)
-**Shipped today:** [TODO: Log Day 3 work and commit on calendar day 3]
-**Learned:** ...
-**Stuck on:** ...
-**Tomorrow:** ...
+## Day 3 — 2026-12-18
+**Hours worked:** 1.5
+**Shipped today:**
+- Fixed `GET /api/health` (`await connection()`) so runtime storage, AI, and email readiness flags evaluate per request instead of prerendering statically under Next.js 16 `cacheComponents: true`, added `src/app/sitemap.ts`, and silenced Turbopack full-project tracing warnings in `src/lib/db/store.ts` with `/*turbopackIgnore: true*/`.
+- Hardened `AuditWorkbench` (`reportVersion` keys resetting `SaveReportPanel` and `SpotCheckPanel` on recalculation, plus a live stale-results banner with **Recalculate Now**), fixed `POST /api/alerts/recheck` so lead snapshots only update when alert emails actually send, added UTF-8 BOM stripping + ISO/Unix timestamp day-bucketing to `parseUsageCsv()`, and surfaced human-readable provider/task/quality labels on `/embed` via shared `QUALITY_REQUIREMENT_LABELS`.
+- Added 7 new Vitest tests (`tests/api-routes.test.ts` covering all 5 API routes, honeypot/PII stripping, `CRON_SECRET` auth, and atomic `$4.50` budget boundary + CSV BOM/timestamp normalization in `tests/csv-import.test.ts`, bringing suite to 25 passing tests).
+- Verified live `next start` production UI across desktop (`1280x800`) and mobile (`375x812`) viewports (`/`, `/r/[slug]`, `/embed`) and ran mobile Lighthouse (`100` Perf / `100` A11y / `100` Best Practices / `100` SEO on `/`; `100/100/100/91` on `/r/[slug]`).
+**Learned:**
+- Under Next.js 16 `cacheComponents: true`, `GET` route handlers reading only `process.env` compile as static (`○`) unless `await connection()` is called; similarly, dynamic `process.env`-backed `fs` paths in `store.ts` trigger Turbopack whole-project tracing warnings unless annotated with `/*turbopackIgnore: true*/`.
+**Stuck on:**
+- Still awaiting GitHub remote setup, Vercel deployment with live Neon Postgres + Resend + OpenAI keys, live deployment screenshots/demo video (`README.md`), and 3 real customer interviews (`CUSTOMER_CONVERSATIONS.md`).
+**Tomorrow:**
+- Push repository to GitHub, deploy to Vercel with production env vars, capture live screenshots + demo video, and conduct customer conversations.
 
 ## Day 4 — YYYY-MM-DD
 **Hours worked:** 0 (Upcoming)
