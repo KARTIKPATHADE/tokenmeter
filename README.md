@@ -7,7 +7,19 @@
 
 ## Screenshots
 
-> `[TODO: Add 3+ screenshots from the live deployed URL before submission: (1) Plain-English intake + AI inferred review badges, (2) Results dashboard + sequential lever chart, (3) Public /r/[slug] report & OG preview]`
+Captured from the live Vercel deployment (`https://tokenmeter-gamma.vercel.app`):
+
+### 1. Plain-English Workload Intake & Benchmark Presets
+![TokenMeter Plain-English Intake Workbench](public/screenshots/01-intake-workbench.png)
+
+### 2. Cost Audit Summary & Sequential Optimization Lever Waterfall
+![TokenMeter Results Dashboard and Lever Waterfall](public/screenshots/02-results-dashboard.png)
+
+### 3. PII-Stripped Public Share Report (`/r/[slug]`) & JSON Export
+![TokenMeter Public Share Report](public/screenshots/03-public-report.png)
+
+### 4. Dynamic 1200×630 Open Graph Savings Card (`/r/[slug]/opengraph-image`)
+![TokenMeter Dynamic Open Graph Card](public/screenshots/04-og-preview.png)
 
 ## Quick Start
 
