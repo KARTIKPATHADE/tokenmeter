@@ -17,7 +17,10 @@ vi.mock("next/server", async (importOriginal) => {
   };
 });
 
-import { POST as recheckAlertsPost } from "@/app/api/alerts/recheck/route";
+import {
+  GET as recheckAlertsGet,
+  POST as recheckAlertsPost,
+} from "@/app/api/alerts/recheck/route";
 import { GET as healthGet } from "@/app/api/health/route";
 import { POST as intakePost } from "@/app/api/intake/route";
 import { POST as reportsPost } from "@/app/api/reports/route";
@@ -194,7 +197,7 @@ describe("API Route Handlers & Local Store Guards", () => {
     expect(body.recommended.status).toBe("unconfigured");
   });
 
-  it("POST /api/alerts/recheck enforces CRON_SECRET auth and reports alert runs", async () => {
+  it("POST and GET /api/alerts/recheck enforce CRON_SECRET auth and report alert runs", async () => {
     const unconfiguredReq = new NextRequest(
       "http://localhost:3000/api/alerts/recheck",
       { method: "POST" }
@@ -225,6 +228,23 @@ describe("API Route Handlers & Local Store Guards", () => {
     expect(okBody.checked).toBeGreaterThanOrEqual(1);
     expect(okBody.changed).toBe(0);
     expect(okBody.emailed).toBe(0);
+
+    // Vercel Cron invokes GET with Bearer token
+    const badCronGet = new NextRequest(
+      "http://localhost:3000/api/alerts/recheck",
+      { method: "GET" }
+    );
+    expect((await recheckAlertsGet(badCronGet)).status).toBe(401);
+
+    const goodCronGet = new NextRequest(
+      "http://localhost:3000/api/alerts/recheck",
+      {
+        method: "GET",
+        headers: { authorization: "Bearer super-secret-cron-token" },
+      }
+    );
+    const cronRes = await recheckAlertsGet(goodCronGet);
+    expect(cronRes.status).toBe(200);
   });
 
   it("enforces exact daily AI budget boundary and reconciles refunds cleanly", async () => {
