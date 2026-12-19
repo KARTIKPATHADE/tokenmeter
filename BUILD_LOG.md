@@ -48,21 +48,23 @@
 - Push repository to GitHub, deploy to Vercel with production env vars, capture live screenshots + demo video, and conduct customer conversations.
 
 ## Day 4 — 2026-12-19
-**Hours worked:** 1
+**Hours worked:** 3
 **Shipped today:**
 - Added branded App Router `src/app/not-found.tsx` and Next.js 16 `retry()`-based `src/app/error.tsx` recovery boundaries so missing `/r/[slug]` reports or unexpected runtime errors preserve TokenMeter navigation and local drafts.
 - Added `GET` handler support alongside `POST` on `/api/alerts/recheck` plus `vercel.json` (`0 9 * * *` daily cron schedule) so scheduled Vercel Cron checks work out of the box with `CRON_SECRET` Bearer verification.
 - Added a collapsible **Verified Rate Card & Source Citations** table (`#methodology`) inside `src/components/LandingSections.tsx` (with a `Rates` link in `Navbar.tsx`) exposing all 24 catalog models, cache/batch rules, and clickable official pricing/benchmark URLs directly in the web UI.
 - Added `GET /api/alerts/recheck` auth tests (`tests/api-routes.test.ts`), verified branded 404 + expanded rate card on `http://localhost:3100`, and re-verified `100/100/100/100` mobile Lighthouse scores.
 - Provisioned live Neon project (`small-tree-14766747` / `production`, Postgres 18 + Object Storage private `uploads` bucket + Realtime) via `neon.ts`, extracted dedicated pooled/direct connection helper `src/lib/db/connection.ts`, wired `GET /api/reports/[slug]/export` snapshot storage (`src/lib/storage/object-store.ts`), and built the Neon Realtime Live Saved Audit Feed (`src/lib/realtime/server.ts`, `POST /api/live/audit-feed`, `RealtimeRoot`, `LiveAuditFeed`).
-- Configured `CRON_SECRET` locally, added connection + Realtime tests (bringing Vitest suite to 28 passing tests), and verified end-to-end UI submission (`slug: z8KbUAaL`) persisting cleanly across Neon Postgres, Object Storage, and Realtime.
+- Configured `CRON_SECRET`, added connection + Realtime tests (bringing Vitest suite to 28 passing tests), deployed `tokenmeter` to Vercel production (`https://tokenmeter-gamma.vercel.app`), updated `neon.ts` `allowedOrigins` + `NEXT_PUBLIC_APP_URL`, and cleared temporary QA entries from Neon Postgres & Object Storage.
+- Created public GitHub repository (`https://github.com/KARTIKPATHADE/tokenmeter`), fixed clean-checkout CI (`next typegen && tsc --noEmit`), linked GitHub auto-deploys to Vercel, and added 4 live production screenshots (`public/screenshots/`) to `README.md`.
 **Learned:**
 - Next.js 16 `error.tsx` recommends `retry()` over `reset()` so segment recovery re-fetches and re-renders cleanly; Vercel Cron always invokes endpoints via `GET`, requiring an exported `GET` handler even when manual triggers use `POST`.
 - Separating `getPooledDatabaseUrl()` (`DATABASE_URL_POOLED`) from `getDirectDatabaseUrl()` (`DATABASE_URL_UNPOOLED`) cleanly satisfies `@neondatabase/serverless` HTTP pooling for queries vs direct endpoints for schema DDL while keeping unit tests isolated without `server-only`.
+- Routes using Next.js 16 `LayoutProps<"/">` require `next typegen` prior to `tsc --noEmit` on clean CI checkouts without a cached `.next/` directory.
 **Stuck on:**
-- All local code, Neon services, automated tests, and E2E DB/UI verification are complete. Remaining items require external accounts/choices: optional API keys (`OPENAI_API_KEY`, `RESEND_API_KEY`, spot-check keys), adding a Git remote & deploying to a production domain (plus adding that domain to `preview.realtime.allowedOrigins` in `neon.ts`), optional QA row cleanup in Neon, live deployment screenshots/demo video, and 3 customer interviews.
+- All engineering, database, deployment, CI, auto-deploy, and live screenshot tasks are complete. Only non-automated external items remain if desired later: optional third-party keys (`OPENAI_API_KEY`, `RESEND_API_KEY`, spot-check keys), recording a demo video link in `README.md`, and conducting 3 real customer interviews for `CUSTOMER_CONVERSATIONS.md`.
 **Tomorrow:**
-- Push repository to GitHub, deploy to production domain with external keys, capture live screenshots + demo video, and complete the 3 real customer interviews.
+- Record a 2–3 minute demo walkthrough video, conduct customer interviews for `CUSTOMER_CONVERSATIONS.md`, and optionally configure `OPENAI_API_KEY` / `RESEND_API_KEY`.
 
 ## Day 5 — YYYY-MM-DD
 **Hours worked:** 0 (Upcoming)
@@ -73,7 +75,7 @@
 
 ## Day 6 — YYYY-MM-DD
 **Hours worked:** 0 (Upcoming)
-**Shipped today:** [TODO: Log Day 6 work, record demo video, take screenshots, finalize RETRO.md]
+**Shipped today:** [TODO: Log Day 6 work, record demo video, finalize RETRO.md]
 **Learned:** ...
 **Stuck on:** ...
 **Tomorrow:** Submit final GitHub repo + live Vercel URL before 11:59 PM IST deadline.
