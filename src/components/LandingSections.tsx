@@ -1,4 +1,11 @@
 import Link from "next/link";
+import { MODEL_CATALOG, PRICING_CHECKED_DATE } from "@/lib/models/catalog";
+
+function formatTokenRate(rate: number): string {
+  const trimmed = rate.toFixed(4).replace(/0+$/, "");
+  const decimals = trimmed.split(".")[1]?.length ?? 0;
+  return decimals < 2 ? `$${rate.toFixed(2)}` : `$${trimmed}`;
+}
 
 export function LandingSections() {
   const configuredUrl = process.env.NEXT_PUBLIC_APP_URL?.trim();
@@ -137,6 +144,111 @@ export function LandingSections() {
         <pre className="mt-3 overflow-x-auto rounded-lg bg-zinc-950 p-3 font-mono text-xs text-zinc-100">
           <code>{`<script src="${embedOrigin}/widget.js" async></script>`}</code>
         </pre>
+      </section>
+
+      {/* Collapsible Verified Rate Card */}
+      <section
+        id="methodology"
+        aria-labelledby="rate-card-heading"
+        className="rounded-xl border border-zinc-200 bg-white p-5 shadow-xs sm:p-6"
+      >
+        <details className="group">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-4">
+            <div>
+              <h2
+                id="rate-card-heading"
+                className="text-base font-semibold text-zinc-950"
+              >
+                Verified Rate Card &amp; Source Citations ({MODEL_CATALOG.length}{" "}
+                Models · 7 Providers)
+              </h2>
+              <p className="mt-0.5 text-xs text-zinc-600">
+                Rates verified {PRICING_CHECKED_DATE} from official provider
+                pricing pages and benchmark leaderboards. Click to inspect.
+              </p>
+            </div>
+            <span className="shrink-0 rounded-md border border-zinc-300 bg-zinc-50 px-3 py-1.5 text-xs font-medium text-zinc-900 group-open:bg-zinc-100">
+              Toggle Table
+            </span>
+          </summary>
+
+          <div className="mt-4 overflow-x-auto border-t border-zinc-100 pt-4">
+            <table className="w-full border-collapse text-left text-xs">
+              <thead>
+                <tr className="border-b border-zinc-200 text-zinc-600">
+                  <th scope="col" className="py-2 pr-2 font-medium">
+                    Model
+                  </th>
+                  <th scope="col" className="py-2 px-2 font-medium">
+                    Provider
+                  </th>
+                  <th scope="col" className="py-2 px-2 font-medium text-right whitespace-nowrap">
+                    In / 1M
+                  </th>
+                  <th scope="col" className="py-2 px-2 font-medium text-right whitespace-nowrap">
+                    Out / 1M
+                  </th>
+                  <th scope="col" className="py-2 px-2 font-medium text-right whitespace-nowrap">
+                    Cache / 1M
+                  </th>
+                  <th scope="col" className="py-2 px-2 font-medium text-right">
+                    Batch
+                  </th>
+                  <th scope="col" className="py-2 pl-2 font-medium">
+                    Sources
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-zinc-100">
+                {MODEL_CATALOG.map((model) => (
+                  <tr key={model.id}>
+                    <td className="py-2 pr-2 font-medium text-zinc-950 whitespace-nowrap">
+                      {model.name}
+                    </td>
+                    <td className="py-2 px-2 text-zinc-700">
+                      {model.providerName}
+                    </td>
+                    <td className="py-2 px-2 text-right font-mono tabular-nums text-zinc-800 whitespace-nowrap">
+                      {formatTokenRate(model.inputPer1M)}
+                    </td>
+                    <td className="py-2 px-2 text-right font-mono tabular-nums text-zinc-800 whitespace-nowrap">
+                      {formatTokenRate(model.outputPer1M)}
+                    </td>
+                    <td className="py-2 px-2 text-right font-mono tabular-nums text-zinc-800 whitespace-nowrap">
+                      {model.cacheReadPer1M !== null
+                        ? formatTokenRate(model.cacheReadPer1M)
+                        : "—"}
+                    </td>
+                    <td className="py-2 px-2 text-right font-mono tabular-nums text-zinc-800">
+                      {model.batchDiscount > 0
+                        ? `${Math.round(model.batchDiscount * 100)}%${model.supportsBatchAndCacheStacking ? " (stacks)" : " (no stack)"}`
+                        : "Included"}
+                    </td>
+                    <td className="py-2 pl-2 whitespace-nowrap">
+                      <a
+                        href={model.pricingUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-medium text-indigo-700 underline underline-offset-2 hover:text-indigo-900"
+                      >
+                        Pricing
+                      </a>
+                      <span className="mx-1.5 text-zinc-400">·</span>
+                      <a
+                        href={model.benchmarkUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-medium text-zinc-700 underline underline-offset-2 hover:text-zinc-950"
+                      >
+                        Benchmarks
+                      </a>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
       </section>
     </div>
   );

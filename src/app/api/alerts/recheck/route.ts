@@ -14,7 +14,7 @@ function constantTimeEquals(a: string, b: string): boolean {
   return crypto.timingSafeEqual(bufA, bufB);
 }
 
-export async function POST(request: NextRequest) {
+async function handleRecheck(request: NextRequest) {
   const expectedSecret = process.env.CRON_SECRET?.trim();
   if (!expectedSecret) {
     return NextResponse.json(
@@ -62,4 +62,12 @@ export async function POST(request: NextRequest) {
     changed: matches.length,
     emailed,
   });
+}
+
+export async function GET(request: NextRequest) {
+  return handleRecheck(request);
+}
+
+export async function POST(request: NextRequest) {
+  return handleRecheck(request);
 }

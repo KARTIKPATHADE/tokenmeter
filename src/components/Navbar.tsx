@@ -36,6 +36,12 @@ export function Navbar({ showMethodologyLink = true }: NavbarProps) {
                 Calculator
               </a>
               <a
+                href="#methodology"
+                className="font-medium text-zinc-700 hover:text-zinc-950"
+              >
+                Rates
+              </a>
+              <a
                 href="#faq"
                 className="font-medium text-zinc-700 hover:text-zinc-950"
               >
