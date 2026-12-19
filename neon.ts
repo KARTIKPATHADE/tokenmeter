@@ -9,7 +9,11 @@ export default defineConfig({
   },
   preview: {
     realtime: {
-      allowedOrigins: ["http://localhost:3100", "http://localhost:3000"],
+      allowedOrigins: [
+        "https://tokenmeter-gamma.vercel.app",
+        "http://localhost:3100",
+        "http://localhost:3000",
+      ],
     },
   },
   // Branch policy: per-branch tuning

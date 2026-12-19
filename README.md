@@ -2,7 +2,7 @@
 
 **TokenMeter** is a free, zero-login LLM cost audit web app built for founding engineers, CTOs, and AI leads who want to stop overpaying frontier models for routine API workloads. Describe your workload in plain English (or enter it manually), review AI-inferred assumptions, and get an instant, deterministic breakdown across model downgrades, smart routing, prompt caching, async batch pricing, and Meterline committed capacity—complete with a privacy-stripped public share URL (`/r/[slug]`) and dynamic Open Graph savings card.
 
-- **Live Deployed URL:** `[TODO: Add live Vercel deployment URL after deploying]`
+- **Live Deployed URL:** https://tokenmeter-gamma.vercel.app
 - **Demo Video:** `[TODO: Add 2–3 minute Loom/MP4 walkthrough link]`
 
 ## Screenshots
