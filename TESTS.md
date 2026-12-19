@@ -76,7 +76,7 @@ npm run lint && npm run typecheck && npm test
     Verifies spam honeypot rejection (`400`), report creation (`201`), and complete exclusion of `email` and `companyName` in `getPublicReportBySlug()`.
 23. **`POST /api/spot-check validates prompt bounds and reports unconfigured provider keys safely`**
     Verifies `>400`-char prompt rejection (`400`) and clean per-provider `unconfigured` responses (`200`).
-24. **`POST /api/alerts/recheck enforces CRON_SECRET auth and reports alert runs`**
-    Tests `503` when `CRON_SECRET` is unset, `401` on bad bearer token, and `200` on authorized rechecks.
+24. **`POST and GET /api/alerts/recheck enforce CRON_SECRET auth and report alert runs`**
+    Tests `503` when `CRON_SECRET` is unset, `401` on bad bearer token, and `200` on authorized `POST` and Vercel Cron `GET` rechecks.
 25. **`enforces exact daily AI budget boundary and reconciles refunds cleanly`**
     Proves `reserveDailyAiBudget()` blocks requests once spend equals `$4.50` and `reconcileDailyAiBudget()` accurately credits back unused reservations.

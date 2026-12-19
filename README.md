@@ -52,7 +52,7 @@ npm run build
 ### 4. Deploy to Vercel
 
 1. Push this repository to GitHub (`main` branch).
-2. Import the repo in Vercel and configure `OPENAI_API_KEY`, `DATABASE_URL` (Neon Postgres), `RESEND_API_KEY`, and `NEXT_PUBLIC_APP_URL` in Project Settings -> Environment Variables.
+2. Import the repo in Vercel and configure `OPENAI_API_KEY`, `DATABASE_URL` (Neon Postgres), `RESEND_API_KEY`, `NEXT_PUBLIC_APP_URL`, and `CRON_SECRET` (for the daily `vercel.json` price-alert cron job on `/api/alerts/recheck`) in Project Settings -> Environment Variables.
 3. Deploy — `reports`, `leads`, `rate_limits`, and `daily_ai_usage` tables initialize automatically on first request.
 
 ## Decisions (5 Key Trade-Offs)

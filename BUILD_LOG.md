@@ -47,12 +47,19 @@
 **Tomorrow:**
 - Push repository to GitHub, deploy to Vercel with production env vars, capture live screenshots + demo video, and conduct customer conversations.
 
-## Day 4 — YYYY-MM-DD
-**Hours worked:** 0 (Upcoming)
-**Shipped today:** [TODO: Log Day 4 work and commit on calendar day 4]
-**Learned:** ...
-**Stuck on:** ...
-**Tomorrow:** ...
+## Day 4 — 2026-12-19
+**Hours worked:** 1
+**Shipped today:**
+- Added branded App Router `src/app/not-found.tsx` and Next.js 16 `retry()`-based `src/app/error.tsx` recovery boundaries so missing `/r/[slug]` reports or unexpected runtime errors preserve TokenMeter navigation and local drafts.
+- Added `GET` handler support alongside `POST` on `/api/alerts/recheck` plus `vercel.json` (`0 9 * * *` daily cron schedule) so scheduled Vercel Cron checks work out of the box with `CRON_SECRET` Bearer verification.
+- Added a collapsible **Verified Rate Card & Source Citations** table (`#methodology`) inside `src/components/LandingSections.tsx` (with a `Rates` link in `Navbar.tsx`) exposing all 24 catalog models, cache/batch rules, and clickable official pricing/benchmark URLs directly in the web UI.
+- Added `GET /api/alerts/recheck` auth tests (`tests/api-routes.test.ts`), verified branded 404 + expanded rate card on `http://localhost:3100`, and re-verified `100/100/100/100` mobile Lighthouse scores.
+**Learned:**
+- Next.js 16 `error.tsx` recommends `retry()` over `reset()` so segment recovery re-fetches and re-renders cleanly; Vercel Cron always invokes endpoints via `GET`, requiring an exported `GET` handler even when manual triggers use `POST`.
+**Stuck on:**
+- All local engineering, automated tests, and build/Lighthouse verification are complete. Remaining items require external accounts/human interviews: GitHub remote push, Vercel deployment + env vars (`OPENAI_API_KEY`, `DATABASE_URL`, `RESEND_API_KEY`, `NEXT_PUBLIC_APP_URL`, `CRON_SECRET`), live screenshots/demo video in `README.md`, and 3 real customer interviews in `CUSTOMER_CONVERSATIONS.md`.
+**Tomorrow:**
+- Push repository to GitHub, deploy to Vercel with production keys, record demo video & live screenshots, and complete the 3 real customer interviews.
 
 ## Day 5 — YYYY-MM-DD
 **Hours worked:** 0 (Upcoming)
