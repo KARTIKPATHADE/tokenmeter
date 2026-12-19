@@ -9,6 +9,8 @@ import {
   reserveDailyAiBudget,
 } from "@/lib/db/store";
 
+vi.mock("server-only", () => ({}));
+
 vi.mock("next/server", async (importOriginal) => {
   const actual = await importOriginal<typeof import("next/server")>();
   return {
@@ -23,6 +25,8 @@ import {
 } from "@/app/api/alerts/recheck/route";
 import { GET as healthGet } from "@/app/api/health/route";
 import { POST as intakePost } from "@/app/api/intake/route";
+import { POST as liveAuditFeedPost } from "@/app/api/live/audit-feed/route";
+import { GET as reportExportGet } from "@/app/api/reports/[slug]/export/route";
 import { POST as reportsPost } from "@/app/api/reports/route";
 import { POST as spotCheckPost } from "@/app/api/spot-check/route";
 
@@ -49,6 +53,16 @@ describe("API Route Handlers & Local Store Guards", () => {
     originalEnv = {
       TOKENMETER_LOCAL_STORE_PATH: process.env.TOKENMETER_LOCAL_STORE_PATH,
       DATABASE_URL: process.env.DATABASE_URL,
+      DATABASE_URL_POOLED: process.env.DATABASE_URL_POOLED,
+      DATABASE_URL_UNPOOLED: process.env.DATABASE_URL_UNPOOLED,
+      AWS_ACCESS_KEY_ID: process.env.AWS_ACCESS_KEY_ID,
+      AWS_SECRET_ACCESS_KEY: process.env.AWS_SECRET_ACCESS_KEY,
+      AWS_ENDPOINT_URL_S3: process.env.AWS_ENDPOINT_URL_S3,
+      AWS_REGION: process.env.AWS_REGION,
+      S3_BUCKET: process.env.S3_BUCKET,
+      NEON_REALTIME_URL: process.env.NEON_REALTIME_URL,
+      NEON_REALTIME_SECRET: process.env.NEON_REALTIME_SECRET,
+      NEXT_PUBLIC_NEON_REALTIME_URL: process.env.NEXT_PUBLIC_NEON_REALTIME_URL,
       OPENAI_API_KEY: process.env.OPENAI_API_KEY,
       RESEND_API_KEY: process.env.RESEND_API_KEY,
       CRON_SECRET: process.env.CRON_SECRET,
@@ -57,6 +71,16 @@ describe("API Route Handlers & Local Store Guards", () => {
 
     process.env.TOKENMETER_LOCAL_STORE_PATH = path.join(tmpDir, "store.json");
     delete process.env.DATABASE_URL;
+    delete process.env.DATABASE_URL_POOLED;
+    delete process.env.DATABASE_URL_UNPOOLED;
+    delete process.env.AWS_ACCESS_KEY_ID;
+    delete process.env.AWS_SECRET_ACCESS_KEY;
+    delete process.env.AWS_ENDPOINT_URL_S3;
+    delete process.env.AWS_REGION;
+    delete process.env.S3_BUCKET;
+    delete process.env.NEON_REALTIME_URL;
+    delete process.env.NEON_REALTIME_SECRET;
+    delete process.env.NEXT_PUBLIC_NEON_REALTIME_URL;
     delete process.env.OPENAI_API_KEY;
     delete process.env.RESEND_API_KEY;
     delete process.env.CRON_SECRET;
@@ -81,6 +105,8 @@ describe("API Route Handlers & Local Store Guards", () => {
     expect(body).toEqual({
       status: "ok",
       storage: "local_fallback",
+      objectStorageConfigured: false,
+      realtimeConfigured: false,
       aiConfigured: false,
       emailConfigured: false,
     });
@@ -161,6 +187,23 @@ describe("API Route Handlers & Local Store Guards", () => {
     expect(serialized).not.toContain("cto@acme.example");
     expect(serialized).not.toContain("Secret Acme Corp");
     expect(await getPublicReportBySlug("../invalid")).toBeNull();
+
+    const exportRes = await reportExportGet(
+      new NextRequest(
+        `http://localhost:3000/api/reports/${created.slug}/export`
+      ),
+      { params: Promise.resolve({ slug: created.slug }) }
+    );
+    expect(exportRes.status).toBe(200);
+    const exportText = await exportRes.text();
+    expect(exportText).toContain(created.slug);
+    expect(exportText).not.toContain("cto@acme.example");
+
+    const missingExportRes = await reportExportGet(
+      new NextRequest("http://localhost:3000/api/reports/unknown99/export"),
+      { params: Promise.resolve({ slug: "unknown99" }) }
+    );
+    expect(missingExportRes.status).toBe(404);
   });
 
   it("POST /api/spot-check validates prompt bounds and reports unconfigured provider keys safely", async () => {
@@ -260,5 +303,24 @@ describe("API Route Handlers & Local Store Guards", () => {
     await reconcileDailyAiBudget(4.5, 0.01);
     const reopened = await reserveDailyAiBudget(0.006, 4.5, 750);
     expect(reopened.allowed).toBe(true);
+  });
+
+  it("POST /api/live/audit-feed seals the query when Realtime env vars are configured", async () => {
+    expect((await liveAuditFeedPost()).status).toBe(503);
+
+    process.env.DATABASE_URL = "postgresql://user:pass@ep-test.aws.neon.tech/neondb";
+    process.env.NEON_REALTIME_URL = "wss://test.realtime.aws.neon.tech";
+    process.env.NEON_REALTIME_SECRET = `nrt_live_1${Buffer.alloc(32, 7).toString("base64url")}`;
+
+    const res = await liveAuditFeedPost();
+    expect(res.status).toBe(200);
+    const sealed = await res.json();
+    expect(typeof sealed.capability).toBe("string");
+    expect(typeof sealed.expiresAt).toBe("number");
+    expect(typeof sealed.queryFingerprint).toBe("string");
+
+    delete process.env.DATABASE_URL;
+    delete process.env.NEON_REALTIME_URL;
+    delete process.env.NEON_REALTIME_SECRET;
   });
 });

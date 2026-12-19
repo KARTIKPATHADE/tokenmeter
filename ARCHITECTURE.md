@@ -16,9 +16,12 @@ flowchart TD
   Engine --> Results["Results Dashboard + Waterfall Chart + Top 3 Table"]
   Results -->|"Post-results Lead Form"| ReportsAPI["POST /api/reports"]
   ReportsAPI --> RL2["IP Rate Limiter (5/hr) + Honeypot + Recompute"]
-  RL2 --> DB[("Neon Serverless Postgres (reports, leads, rate_limits, daily_ai_usage)")]
+  RL2 --> DB[("Neon Serverless Postgres (reports, leads, rate_limits, daily_ai_usage, audit_feed)")]
+  RL2 --> S3[("Neon Object Storage (uploads/reports/*.json)")]
+  RL2 --> Realtime["Neon Realtime Sealed Live Feed (/api/live/audit-feed)"]
   RL2 --> Email["Resend Transactional Email"]
   ReportsAPI --> ShareURL["Public Share Page /r/[slug] (email & company stripped)"]
+  ShareURL --> Export["JSON Export (/api/reports/[slug]/export)"]
   ShareURL --> OG["Dynamic 1200x630 OG PNG (/r/[slug]/opengraph-image)"]
 ```
 
@@ -29,13 +32,13 @@ flowchart TD
 3. **Deterministic Cost Waterfall:** `calculateWorkloadReport()` computes baseline spend and applies optimization levers strictly in order so savings never double-count:
    `Current Baseline` -> `1. Model Downgrade` -> `2. Smart Request Routing` -> `3. Prompt Caching` -> `4. Async Batch Pricing` -> `5. Meterline +20% Committed Capacity`.
 4. **Results & Conditional Lead Capture:** Results display headline monthly/annual figures, a sequential lever chart, per-line Top 3 model tables, and conditional CTAs (`>$1,000/mo` surfaces Meterline architecture calls; `<$50/mo` avoids inventing fake savings and offers price-drop alerts).
-5. **Persistence & Public Viral Loop:** Submitting `POST /api/reports` validates fields + honeypot, recomputes the report deterministically on the server, persists `reports` + `leads` in Neon Postgres (with local `.data/store.json` dev fallback if `DATABASE_URL` is unset), emails the link via Resend, and returns `/r/[slug]`. `getPublicReportBySlug()` queries only `slug`, `workload_json`, `result_json`, and `created_at` — **email and company name never touch the public page or OG image**.
+5. **Persistence, Object Snapshots & Live Feed:** Submitting `POST /api/reports` validates fields + honeypot, recomputes the report deterministically on the server, persists `reports`, optional `leads`, and anonymized `audit_feed` summaries in Neon Postgres via `src/lib/db/connection.ts` (routing runtime queries to `DATABASE_URL_POOLED` and DDL to `DATABASE_URL_UNPOOLED`, with local `.data/store.json` dev fallback if Postgres env vars are unset), uploads a sanitized JSON snapshot to Neon Object Storage (`uploads` bucket, downloadable via `GET /api/reports/[slug]/export`), emails the link via Resend, and returns `/r/[slug]` alongside `txid` so Neon Realtime subscribers update the home page live audit feed cleanly. `getPublicReportBySlug()` and public snapshots exclude `email` and `companyName` completely.
 
 ## Why We Chose This Stack
 
 - **Next.js 16 (App Router) + TypeScript:** Gives us server-side Route Handlers (`OPENAI_API_KEY`, `RESEND_API_KEY`, and `DATABASE_URL` stay strictly off the client bundle), dynamic metadata + `next/og` (`ImageResponse`) PNG generation out of the box, and static-shell streaming with Cache Components for fast mobile Lighthouse scores.
 - **Tailwind CSS + custom SVG/HTML charts:** Eliminates heavy client charting libraries (~150KB+ JS) so mobile Performance stays high while maintaining full ARIA/table accessibility.
-- **Neon Serverless Postgres + Resend:** Zero-ops HTTP serverless Postgres (`@neondatabase/serverless`) avoids cold-start TCP pooling exhaustion on Vercel, and Resend sends crisp transactional links cleanly in 15 lines of code.
+- **Neon Serverless Postgres, Object Storage, Realtime & Resend:** Stateless HTTP Postgres (`@neondatabase/serverless`) routed through `src/lib/db/connection.ts` avoids cold-start TCP pool exhaustion, S3-compatible Neon Object Storage (`uploads`) backs immutable JSON exports, Neon Realtime streams anonymized saved audits over sealed WebSocket queries, and Resend sends crisp transactional links cleanly.
 - **OpenAI Structured Outputs (`gpt-6-luna` default) + Zod:** Keeps per-intake cost around `$0.0006` while guaranteeing schema compliance or clean fallback.
 
 ## How We Keep LLM Cost and Latency Bounded

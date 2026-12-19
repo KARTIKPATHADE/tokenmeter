@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
   const reportResult = calculateWorkloadReport(data.lines);
   const emailTrimmed = data.email?.trim() || "";
 
-  const { slug, createdAt } = await saveReportAndOptionalLead({
+  const { slug, createdAt, storageKey, txid } = await saveReportAndOptionalLead({
     workloadLines: data.lines,
     result: reportResult,
     lead: emailTrimmed
@@ -91,6 +91,8 @@ export async function POST(request: NextRequest) {
     {
       slug,
       reportUrl,
+      storageKey,
+      txid,
       createdAt,
       emailSent,
       emailNote,

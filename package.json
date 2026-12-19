@@ -11,13 +11,23 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1194.0",
+    "@aws-sdk/s3-presigned-post": "^3.1194.0",
+    "@aws-sdk/s3-request-presigner": "^3.1194.0",
+    "@neon/config": "^1.18.1",
+    "@neon/env": "^2.1.30",
+    "@neon/realtime": "^0.2.3",
+    "@neon/realtime-react": "^0.2.0",
     "@neondatabase/serverless": "^1.2.2",
+    "files-sdk": "^3.2.3",
     "lucide-react": "^1.93.0",
     "next": "16.5.2",
     "openai": "^7.76.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "resend": "^6.45.0",
+    "server-only": "^0.0.1",
+    "ws": "^8.23.4",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -26,6 +36,7 @@
     "@types/node": "^24.19.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/ws": "^8.18.2",
     "eslint": "^10",
     "eslint-config-next": "16.5.2",
     "tailwindcss": "4.3.3",

@@ -14,7 +14,7 @@ Full CI verification (lint + TypeScript + tests):
 npm run lint && npm run typecheck && npm test
 ```
 
-## Test Inventory (25 Tests Total)
+## Test Inventory (28 Tests Total)
 
 ### 1. Deterministic Cost Engine — `tests/cost-engine.test.ts` (8 tests)
 
@@ -66,7 +66,7 @@ npm run lint && npm run typecheck && npm test
 19. **`flags price-alert subscribers when monthly savings shift by >= $5 and skips unchanged stacks`**
     Exercises `evaluatePriceChangeAlerts()` to ensure price-drop re-evaluation detects `>= $5/mo` deltas without spamming unchanged subscribers.
 
-### 5. API Route Handlers & Local Store Guards — `tests/api-routes.test.ts` (6 tests)
+### 5. API Route Handlers & Local Store Guards — `tests/api-routes.test.ts` (7 tests)
 
 20. **`GET /api/health reports live storage and integration flags`**
     Verifies dynamic health endpoint output without external keys configured.
@@ -80,3 +80,12 @@ npm run lint && npm run typecheck && npm test
     Tests `503` when `CRON_SECRET` is unset, `401` on bad bearer token, and `200` on authorized `POST` and Vercel Cron `GET` rechecks.
 25. **`enforces exact daily AI budget boundary and reconciles refunds cleanly`**
     Proves `reserveDailyAiBudget()` blocks requests once spend equals `$4.50` and `reconcileDailyAiBudget()` accurately credits back unused reservations.
+26. **`POST /api/live/audit-feed seals the query when Realtime env vars are configured`**
+    Verifies `503` when Realtime env vars are absent and `200` returning `{ capability, expiresAt, queryFingerprint }` when Neon Postgres and Realtime env vars are set.
+
+### 6. Neon Postgres Connection Helpers — `tests/db-connection.test.ts` (2 tests)
+
+27. **`reports unconfigured fallback state when env vars are absent`**
+    Verifies `isPostgresConfigured()`, `getPooledDatabaseUrl()`, `getDirectDatabaseUrl()`, `getNeonSql()`, `getDirectNeonSql()`, `getDatabaseName()`, and `pingDatabase()` safely enter `local_fallback` mode when DB env vars are unset.
+28. **`routes pooled queries to DATABASE_URL_POOLED and DDL to DATABASE_URL_UNPOOLED`**
+    Verifies env precedence between `DATABASE_URL_POOLED`, `DATABASE_URL_UNPOOLED`, and `DATABASE_URL`, plus database name parsing.

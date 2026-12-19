@@ -27,7 +27,11 @@ Copy `.env.example` to `.env.local` and fill in your credentials (note: **all fe
 | `OPENAI_INTAKE_MODEL` | Optional | Defaults to `gpt-6-luna` (ultra-low-cost structured JSON model). |
 | `AI_DAILY_BUDGET_USD` | Optional | Hard daily cap in USD (clamped to max `5.00`; defaults to `4.50`). |
 | `AI_INTAKE_DISABLED` | Optional | Set `true` to turn off AI intake entirely and verify deterministic manual mode. |
-| `DATABASE_URL` | Optional locally | Neon Serverless Postgres pooled connection string. Falls back to `.data/store.json` locally if unset. |
+| `DATABASE_URL` | Optional locally | Primary Neon Postgres connection string (validated via `@neon/env`). Falls back to `.data/store.json` locally if unset. |
+| `DATABASE_URL_POOLED` | Optional | Neon PgBouncer `-pooler` connection string preferred for serverless query traffic in `src/lib/db/connection.ts`. |
+| `DATABASE_URL_UNPOOLED` | Optional | Direct (non-pooled) Neon Postgres URL used for schema initialization and DDL. |
+| `AWS_ENDPOINT_URL_S3`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`, `S3_BUCKET` | Optional | Neon Object Storage (`uploads` private bucket) credentials for public report JSON snapshots (`GET /api/reports/[slug]/export`). |
+| `NEON_REALTIME_URL`, `NEON_REALTIME_SECRET`, `NEXT_PUBLIC_NEON_REALTIME_URL` | Optional | Neon Realtime endpoints & HMAC secret enabling the sealed **Live Saved Audit Feed** on `/`. |
 | `RESEND_API_KEY` | Optional locally | Resend API key for transactional report emails (`POST /api/reports`). |
 | `RESEND_FROM_EMAIL` | Optional | Verified sender address (defaults to `TokenMeter <onboarding@resend.dev>`). |
 | `NEXT_PUBLIC_APP_URL` | Recommended | Canonical production URL used for Open Graph tags and emailed report links. |
@@ -52,8 +56,8 @@ npm run build
 ### 4. Deploy to Vercel
 
 1. Push this repository to GitHub (`main` branch).
-2. Import the repo in Vercel and configure `OPENAI_API_KEY`, `DATABASE_URL` (Neon Postgres), `RESEND_API_KEY`, `NEXT_PUBLIC_APP_URL`, and `CRON_SECRET` (for the daily `vercel.json` price-alert cron job on `/api/alerts/recheck`) in Project Settings -> Environment Variables.
-3. Deploy — `reports`, `leads`, `rate_limits`, and `daily_ai_usage` tables initialize automatically on first request.
+2. Configure `neon.ts` (`preview.realtime.allowedOrigins` for your deployed domain), run `neon deploy`, and add the Neon Postgres, Object Storage, Realtime, `OPENAI_API_KEY`, `RESEND_API_KEY`, `NEXT_PUBLIC_APP_URL`, and `CRON_SECRET` environment variables in Vercel Project Settings -> Environment Variables.
+3. Deploy — `reports`, `leads`, `rate_limits`, `daily_ai_usage`, and `audit_feed` tables initialize automatically on first request.
 
 ## Decisions (5 Key Trade-Offs)
 

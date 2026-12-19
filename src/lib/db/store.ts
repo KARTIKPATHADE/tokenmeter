@@ -1,14 +1,24 @@
-import { neon } from "@neondatabase/serverless";
 import crypto from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { TASK_TYPE_LABELS } from "../models/catalog";
 import { WorkloadLineInput, WorkloadReportResult } from "../models/types";
+import { AuditFeedRow } from "../realtime/types";
+import { uploadReportSnapshot } from "../storage/object-store";
+import {
+  getDirectNeonSql,
+  getNeonSql,
+  isPostgresConfigured,
+} from "./connection";
+
+export { isPostgresConfigured };
 
 export interface PublicReportRecord {
   slug: string;
   workloadLines: WorkloadLineInput[];
   result: WorkloadReportResult;
   createdAt: string;
+  storageKey?: string | null;
 }
 
 export interface LeadSubmissionRecord {
@@ -41,18 +51,8 @@ function getLocalStorePath(): string {
 let schemaPromise: Promise<void> | null = null;
 let localWriteLock: Promise<void> = Promise.resolve();
 
-function getNeonSql() {
-  const url = process.env.DATABASE_URL?.trim();
-  if (!url) return null;
-  return neon(url);
-}
-
-export function isPostgresConfigured(): boolean {
-  return Boolean(process.env.DATABASE_URL?.trim());
-}
-
 async function ensurePostgresSchema(): Promise<void> {
-  const sql = getNeonSql();
+  const sql = getDirectNeonSql();
   if (!sql) return;
 
   if (!schemaPromise) {
@@ -62,8 +62,12 @@ async function ensurePostgresSchema(): Promise<void> {
           slug TEXT PRIMARY KEY,
           workload_json JSONB NOT NULL,
           result_json JSONB NOT NULL,
+          storage_key TEXT,
           created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         )
+      `;
+      await sql`
+        ALTER TABLE reports ADD COLUMN IF NOT EXISTS storage_key TEXT
       `;
       await sql`
         CREATE TABLE IF NOT EXISTS leads (
@@ -92,6 +96,18 @@ async function ensurePostgresSchema(): Promise<void> {
           spent_usd NUMERIC(10, 6) NOT NULL DEFAULT 0,
           request_count INTEGER NOT NULL DEFAULT 0,
           updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `;
+      await sql`
+        CREATE TABLE IF NOT EXISTS audit_feed (
+          id TEXT PRIMARY KEY,
+          report_slug TEXT NOT NULL,
+          workload_summary TEXT NOT NULL,
+          primary_model TEXT NOT NULL,
+          recommended_model TEXT NOT NULL,
+          monthly_savings_usd INTEGER NOT NULL DEFAULT 0,
+          savings_percent INTEGER NOT NULL DEFAULT 0,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         )
       `;
     })().catch((err) => {
@@ -160,16 +176,36 @@ export async function saveReportAndOptionalLead(input: {
     wantsPriceAlerts: boolean;
     wantsMeterlineCall: boolean;
   };
-}): Promise<{ slug: string; createdAt: string }> {
+}): Promise<{
+  slug: string;
+  createdAt: string;
+  storageKey: string | null;
+  txid: string | null;
+}> {
   const slug = generateReportSlug();
   const createdAt = new Date().toISOString();
+  const storageKey = await uploadReportSnapshot(slug, {
+    slug,
+    createdAt,
+    workloadLines: input.workloadLines,
+    result: input.result,
+  });
   const sql = getNeonSql();
+
+  const firstLine = input.workloadLines[0];
+  const firstResult = input.result.lines[0];
+  const taskSummary = firstLine ? TASK_TYPE_LABELS[firstLine.taskType] : "LLM Workload";
+  const workloadSummary = `${input.workloadLines.length} workload${input.workloadLines.length === 1 ? "" : "s"} · ${taskSummary}`;
+  const primaryModel = firstResult?.currentModel.name ?? "Unknown";
+  const recommendedModel = firstResult?.recommendedModel.name ?? "Optimized";
+  const roundedMonthlySavings = Math.round(input.result.totals.monthlySavings);
+  const roundedPercent = Math.round(input.result.totals.savingsPercent);
 
   if (sql) {
     await ensurePostgresSchema();
     await sql`
-      INSERT INTO reports (slug, workload_json, result_json, created_at)
-      VALUES (${slug}, ${JSON.stringify(input.workloadLines)}::jsonb, ${JSON.stringify(input.result)}::jsonb, ${createdAt}::timestamptz)
+      INSERT INTO reports (slug, workload_json, result_json, storage_key, created_at)
+      VALUES (${slug}, ${JSON.stringify(input.workloadLines)}::jsonb, ${JSON.stringify(input.result)}::jsonb, ${storageKey}, ${createdAt}::timestamptz)
     `;
 
     if (input.lead?.email) {
@@ -194,7 +230,27 @@ export async function saveReportAndOptionalLead(input: {
       `;
     }
 
-    return { slug, createdAt };
+    const feedId = crypto.randomUUID();
+    const feedRows = await sql`
+      INSERT INTO audit_feed (
+        id, report_slug, workload_summary, primary_model, recommended_model,
+        monthly_savings_usd, savings_percent, created_at
+      )
+      VALUES (
+        ${feedId},
+        ${slug},
+        ${workloadSummary},
+        ${primaryModel},
+        ${recommendedModel},
+        ${roundedMonthlySavings},
+        ${roundedPercent},
+        ${createdAt}::timestamptz
+      )
+      RETURNING pg_current_xact_id()::text AS txid
+    `;
+    const txid = feedRows[0]?.txid ? String(feedRows[0].txid) : null;
+
+    return { slug, createdAt, storageKey, txid };
   }
 
   await mutateLocalStore((store) => {
@@ -202,6 +258,7 @@ export async function saveReportAndOptionalLead(input: {
       slug,
       workloadLines: input.workloadLines,
       result: input.result,
+      storageKey,
       createdAt,
     };
 
@@ -221,7 +278,7 @@ export async function saveReportAndOptionalLead(input: {
     }
   });
 
-  return { slug, createdAt };
+  return { slug, createdAt, storageKey, txid: null };
 }
 
 /**
@@ -238,7 +295,7 @@ export async function getPublicReportBySlug(
   if (sql) {
     await ensurePostgresSchema();
     const rows = await sql`
-      SELECT slug, workload_json, result_json, created_at
+      SELECT slug, workload_json, result_json, storage_key, created_at
       FROM reports
       WHERE slug = ${slug}
       LIMIT 1
@@ -250,6 +307,7 @@ export async function getPublicReportBySlug(
       slug: String(row.slug),
       workloadLines: row.workload_json as WorkloadLineInput[],
       result: row.result_json as WorkloadReportResult,
+      storageKey: row.storage_key ? String(row.storage_key) : null,
       createdAt:
         row.created_at instanceof Date
           ? row.created_at.toISOString()
@@ -499,4 +557,43 @@ export async function updateLeadSavingsSnapshot(
       target.monthlySavingsUsd = newMonthlySavings;
     }
   });
+}
+
+export async function getRecentAuditFeedRows(
+  limit = 6
+): Promise<AuditFeedRow[]> {
+  const sql = getNeonSql();
+  if (sql) {
+    await ensurePostgresSchema();
+    const rows = await sql`
+      SELECT
+        id,
+        report_slug,
+        workload_summary,
+        primary_model,
+        recommended_model,
+        monthly_savings_usd,
+        savings_percent,
+        created_at
+      FROM audit_feed
+      ORDER BY created_at DESC
+      LIMIT ${limit}
+    `;
+
+    return rows.map((row) => ({
+      id: String(row.id),
+      report_slug: String(row.report_slug),
+      workload_summary: String(row.workload_summary),
+      primary_model: String(row.primary_model),
+      recommended_model: String(row.recommended_model),
+      monthly_savings_usd: Number(row.monthly_savings_usd),
+      savings_percent: Number(row.savings_percent),
+      created_at:
+        row.created_at instanceof Date
+          ? row.created_at
+          : new Date(String(row.created_at)),
+    }));
+  }
+
+  return [];
 }
