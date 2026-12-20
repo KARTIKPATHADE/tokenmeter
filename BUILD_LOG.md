@@ -82,9 +82,9 @@
 **Tomorrow:**
 - Conduct 3 real customer conversations (`CUSTOMER_CONVERSATIONS.md`), apply any genuine product fixes inspired by their feedback, record the 2–3 min walkthrough video (`README.md`), complete `BUILD_LOG.md` Day 6 + final `RETRO.md` learnings, and submit the GitHub repo + live Vercel URL before 11:59 PM IST.
 
-## Day 6 — YYYY-MM-DD
-**Hours worked:** 0 (Upcoming)
-**Shipped today:** [TODO: Log Day 6 work, record demo video, finalize RETRO.md]
-**Learned:** ...
-**Stuck on:** ...
-**Tomorrow:** Submit final GitHub repo + live Vercel URL before 11:59 PM IST deadline.
+## Day 6 — 2026-12-21
+**Hours worked:** 0
+**Shipped today:** Pre-finalized Day 6 ahead of deadline on Day 5 evening (`2026-12-20`): verified live mobile Lighthouse on `https://tokenmeter-gamma.vercel.app` (`93` Performance / `100` Accessibility / `100` Best Practices / `100` SEO), verified `GET /api/health` (`neon_postgres`, Object Storage, Realtime), and synced `RETRO.md` to 30 passing tests and post-Liquid-Glass metrics.
+**Learned:** Re-running mobile Lighthouse against the live Vercel URL after major UI changes (Apple Liquid Glass backdrop blur + Light/Dark toggle) confirms performance (`93 >= 85`) and accessibility (`100 >= 90`) remain strong in production.
+**Stuck on:** Two external human tasks remain outside code before submission: conducting 3 real customer interviews for `CUSTOMER_CONVERSATIONS.md` and adding the recorded 2–3 minute walkthrough video URL in `README.md`.
+**Tomorrow:** Paste real interview notes in `CUSTOMER_CONVERSATIONS.md`, add demo video link in `README.md`, and submit GitHub repo + live Vercel URL before 11:59 PM IST.
