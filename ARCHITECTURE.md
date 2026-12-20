@@ -36,7 +36,7 @@ flowchart TD
 
 ## Why We Chose This Stack
 
-- **Next.js 16 (App Router) + TypeScript:** Gives us server-side Route Handlers (`OPENAI_API_KEY`, `RESEND_API_KEY`, and `DATABASE_URL` stay strictly off the client bundle), dynamic metadata + `next/og` (`ImageResponse`) PNG generation out of the box, and static-shell streaming with Cache Components for fast mobile Lighthouse scores.
+- **Next.js 16 (App Router) + TypeScript:** Gives us server-side Route Handlers (`OPENAI_API_KEY`, `RESEND_API_KEY`, and `DATABASE_URL` stay strictly off the client bundle), dynamic metadata + `next/og` (`ImageResponse`) PNG generation out of the box, and static-shell streaming with Cache Components for fast mobile Lighthouse scores. An Apple Liquid Glass visual system with a FOUC-safe Light/Dark mode toggle (`ThemeToggle` + `next/script` `beforeInteractive`) keeps desktop and mobile views crisp, while `src/proxy.ts` gates optional `@clerk/nextjs` routes behind `isClerkConfigured()` so `/` remains zero-login.
 - **Tailwind CSS + custom SVG/HTML charts:** Eliminates heavy client charting libraries (~150KB+ JS) so mobile Performance stays high while maintaining full ARIA/table accessibility.
 - **Neon Serverless Postgres, Object Storage, Realtime & Resend:** Stateless HTTP Postgres (`@neondatabase/serverless`) routed through `src/lib/db/connection.ts` avoids cold-start TCP pool exhaustion, S3-compatible Neon Object Storage (`uploads`) backs immutable JSON exports, Neon Realtime streams anonymized saved audits over sealed WebSocket queries, and Resend sends crisp transactional links cleanly.
 - **OpenAI Structured Outputs (`gpt-6-luna` default) + Zod:** Keeps per-intake cost around `$0.0006` while guaranteeing schema compliance or clean fallback.

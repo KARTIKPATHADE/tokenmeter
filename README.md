@@ -49,6 +49,7 @@ Copy `.env.example` to `.env.local` and fill in your credentials (note: **all fe
 | `NEXT_PUBLIC_APP_URL` | Recommended | Canonical production URL used for Open Graph tags and emailed report links. |
 | `CRON_SECRET` | Optional | Bearer token protecting `POST /api/alerts/recheck` for scheduled price-change alert runs. |
 | `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, etc. | Optional | Provider keys used only if visitors run optional side-by-side live spot-checks (`/api/spot-check`). |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Optional | Enables optional Clerk auth UI (`/sign-in`, `/sign-up`, navbar auth controls). `/` stays zero-login either way. |
 
 ### 3. Run locally & verify tests
 

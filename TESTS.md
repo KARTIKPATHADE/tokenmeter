@@ -14,7 +14,7 @@ Full CI verification (lint + TypeScript + tests):
 npm run lint && npm run typecheck && npm test
 ```
 
-## Test Inventory (28 Tests Total)
+## Test Inventory (30 Tests Total)
 
 ### 1. Deterministic Cost Engine — `tests/cost-engine.test.ts` (8 tests)
 
@@ -89,3 +89,10 @@ npm run lint && npm run typecheck && npm test
     Verifies `isPostgresConfigured()`, `getPooledDatabaseUrl()`, `getDirectDatabaseUrl()`, `getNeonSql()`, `getDirectNeonSql()`, `getDatabaseName()`, and `pingDatabase()` safely enter `local_fallback` mode when DB env vars are unset.
 28. **`routes pooled queries to DATABASE_URL_POOLED and DDL to DATABASE_URL_UNPOOLED`**
     Verifies env precedence between `DATABASE_URL_POOLED`, `DATABASE_URL_UNPOOLED`, and `DATABASE_URL`, plus database name parsing.
+
+### 7. Optional Clerk Configuration Guard — `tests/auth-config.test.ts` (2 tests)
+
+29. **`returns false when Clerk keys are missing or blank so root remains zero-login`**
+    Verifies `isClerkConfigured()` returns `false` when publishable or secret keys are omitted or whitespace-only.
+30. **`returns true only when both Clerk publishable and secret keys are configured`**
+    Verifies `isClerkConfigured()` enables optional auth controls only when both keys are populated.

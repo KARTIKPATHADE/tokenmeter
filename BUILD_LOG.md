@@ -67,17 +67,20 @@
 - Record a 2–3 minute demo walkthrough video, conduct customer interviews for `CUSTOMER_CONVERSATIONS.md`, and optionally configure `OPENAI_API_KEY` / `RESEND_API_KEY`.
 
 ## Day 5 — 2026-12-20
-**Hours worked:** 0.5
+**Hours worked:** 3
 **Shipped today:**
-- Replaced the `[Deployed URL]` placeholder in `LAUNCH_POST.md` with the live Vercel production URL (`https://tokenmeter-gamma.vercel.app`).
-- Updated `RETRO.md` to reflect verified Days 1–4 progress (live deployment, Neon Postgres + Object Storage + Realtime integration, 28 passing unit tests, and `100/100/100/100` mobile Lighthouse on `/`) while keeping customer interview status honest.
-- Verified the local Next.js 16 dev server (`http://localhost:3000`, preset cost breakdown, rate card expansion, and Neon Realtime live audit feed) and confirmed `npm run lint`, `npx tsc --noEmit`, and `npm test` (28/28 tests) pass cleanly.
+- Replaced the `[Deployed URL]` placeholder in `LAUNCH_POST.md` with the live Vercel production URL (`https://tokenmeter-gamma.vercel.app`) and synced `RETRO.md` to Days 1–4 milestones while keeping interview status honest.
+- Added optional `@clerk/nextjs` v7 authentication (`src/proxy.ts`, `src/lib/auth/clerk-config.ts`, `/sign-in`, `/sign-up`, `AuthPageShell`, and optional `Navbar` auth modals) gated strictly via `isClerkConfigured()` so `/` remains zero-login both locally and in production.
+- Redesigned the UI in an Apple Liquid Glass style (`globals.css` translucent glass tokens, pill navigation, backdrop depth) and added a persistent Light / Dark mode toggle (`ThemeToggle.tsx` backed by `useSyncExternalStore` and a `next/script` `strategy="beforeInteractive"` theme initializer to prevent FOUC and React 19 script warnings).
+- Fixed a Chrome Autofill (`fdprocessedid`) React 19 hydration mismatch on SSR controls with `suppressHydrationWarning`, updated `src/app/error.tsx` to Liquid Glass + dark mode, added `tests/auth-config.test.ts` (30 total passing tests), and documented optional Clerk vars cleanly in `README.md`, `ARCHITECTURE.md`, and `TESTS.md`.
 **Learned:**
-- Auditing docs and placeholders alongside local browser/CLI verification surfaced stale Day 1 draft markers (`RETRO.md`, `LAUNCH_POST.md`) without fabricating uncompleted external milestones.
+- Next.js 16 (`cacheComponents: true` + React 19) emits client dev warnings for raw `<script>` tags inside React components; switching to `next/script` with `strategy="beforeInteractive"` avoids the warning while still applying `.dark` before hydration.
+- Google Chrome Form Detection injects `fdprocessedid` onto SSR-rendered buttons (`Sign in` / `Sign up`) and form inputs prior to hydration, requiring `suppressHydrationWarning` on SSR interactive elements to keep React 19 `diffHydratedProperties` clean.
+- Unlayered CSS overrides like `.dark .liquid-btn-primary` vs Tailwind utility `text-white` can create low-contrast buttons in dark mode unless explicit `dark:text-zinc-950` utilities pair cleanly with light button fills.
 **Stuck on:**
-- Remaining external/user-gated tasks: conducting 3 real customer interviews (`CUSTOMER_CONVERSATIONS.md`), recording and linking the 2–3 minute demo video (`README.md`), and optionally adding `OPENAI_API_KEY` / `RESEND_API_KEY` / spot-check provider keys.
+- External human-gated deliverables remaining for Day 6 (`2026-12-21`): holding 3 real customer interviews for `CUSTOMER_CONVERSATIONS.md`, recording and linking the 2–3 minute demo walkthrough video in `README.md`, and finishing final Day 6 wrap-up before submitting.
 **Tomorrow:**
-- Complete customer interviews (`CUSTOMER_CONVERSATIONS.md`), add demo video link (`README.md`), finalize `RETRO.md` and Day 6 log, and submit the GitHub repo + live Vercel URL.
+- Conduct 3 real customer conversations (`CUSTOMER_CONVERSATIONS.md`), apply any genuine product fixes inspired by their feedback, record the 2–3 min walkthrough video (`README.md`), complete `BUILD_LOG.md` Day 6 + final `RETRO.md` learnings, and submit the GitHub repo + live Vercel URL before 11:59 PM IST.
 
 ## Day 6 — YYYY-MM-DD
 **Hours worked:** 0 (Upcoming)
