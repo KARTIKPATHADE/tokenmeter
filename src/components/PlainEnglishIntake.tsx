@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, Sparkles, Terminal } from "lucide-react";
+import { AlertTriangle, Sparkles, Terminal, Upload } from "lucide-react";
 
 interface PlainEnglishIntakeProps {
   description: string;
@@ -12,6 +12,7 @@ interface PlainEnglishIntakeProps {
   fallbackNotice: string | null;
   onExtract: () => void;
   onUseSamplePrompt: () => void;
+  onTriggerCsvUpload: () => void;
 }
 
 const MAX_CHARS = 1500;
@@ -26,73 +27,86 @@ export function PlainEnglishIntake({
   fallbackNotice,
   onExtract,
   onUseSamplePrompt,
+  onTriggerCsvUpload,
 }: PlainEnglishIntakeProps) {
   const remaining = MAX_CHARS - description.length;
 
   return (
     <section
       aria-labelledby="intake-heading"
-      className="rounded-xl border border-zinc-200 bg-white p-5 shadow-xs sm:p-6"
+      className="liquid-glass rounded-3xl p-5 sm:p-6"
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-indigo-600" aria-hidden="true" />
+        <div className="flex items-start gap-3">
+          <span className="liquid-pill flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold text-indigo-700 dark:text-indigo-300">
+            1
+          </span>
+          <div>
             <h2
               id="intake-heading"
-              className="text-base font-semibold text-zinc-950"
+              className="text-base font-semibold text-zinc-950 dark:text-white"
             >
-              Step 1 · Plain-English Workload Intake
+              Describe your AI workload
             </h2>
+            <p className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-300">
+              Write how you use LLMs in plain English, upload a usage CSV, or edit lines directly below.
+            </p>
           </div>
-          <p className="mt-1 text-sm text-zinc-600">
-            Skip manual token estimation. Describe your stack in plain English,
-            then review and edit the extracted fields before we run any cost math.
-          </p>
         </div>
 
-        <button
-          type="button"
-          role="switch"
-          aria-checked={aiEnabled}
-          onClick={() => onToggleAi(!aiEnabled)}
-          className={`inline-flex shrink-0 items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 ${
-            aiEnabled
-              ? "border-indigo-200 bg-indigo-50 text-indigo-900"
-              : "border-zinc-300 bg-zinc-100 text-zinc-800"
-          }`}
-        >
-          <span
-            className={`inline-block h-2 w-2 rounded-full ${
-              aiEnabled ? "bg-indigo-600" : "bg-zinc-500"
+        <div className="flex items-center gap-2 self-start sm:self-center">
+          <button
+            type="button"
+            suppressHydrationWarning
+            onClick={onTriggerCsvUpload}
+            className="liquid-pill inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium text-zinc-800 transition-transform hover:scale-[1.02] dark:text-zinc-100"
+          >
+            <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+            Import CSV
+          </button>
+          <button
+            type="button"
+            role="switch"
+            suppressHydrationWarning
+            aria-checked={aiEnabled}
+            onClick={() => onToggleAi(!aiEnabled)}
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium backdrop-blur-md transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 ${
+              aiEnabled
+                ? "border-indigo-200/80 bg-indigo-50/80 text-indigo-800 shadow-xs dark:border-indigo-400/35 dark:bg-indigo-500/20 dark:text-indigo-200"
+                : "border-white/75 bg-white/60 text-zinc-700 dark:border-white/15 dark:bg-white/8 dark:text-zinc-300"
             }`}
-            aria-hidden="true"
-          />
-          {aiEnabled ? "AI Parser: On" : "AI Parser: Off (Manual)"}
-        </button>
+          >
+            <span
+              className={`inline-block h-1.5 w-1.5 rounded-full ${
+                aiEnabled ? "bg-indigo-600 dark:bg-indigo-400" : "bg-zinc-400"
+              }`}
+              aria-hidden="true"
+            />
+            {aiEnabled ? "AI Parser: On" : "Manual Mode"}
+          </button>
+        </div>
       </div>
 
       {!aiEnabled && (
         <div
           role="status"
-          className="mt-4 flex items-start gap-2.5 rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-sm text-zinc-700"
+          className="liquid-glass-subtle mt-4 flex items-center gap-2.5 rounded-2xl px-4 py-2.5 text-xs text-zinc-700 dark:text-zinc-300 sm:text-sm"
         >
-          <Terminal className="mt-0.5 h-4 w-4 shrink-0 text-zinc-600" aria-hidden="true" />
-          <div>
-            <strong>Manual mode active.</strong> AI intake is turned off — edit
-            your workload lines directly in Step 2 below and click{" "}
-            <span className="font-medium text-zinc-900">Calculate Savings</span>.
-          </div>
+          <Terminal className="h-4 w-4 shrink-0 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />
+          <span>
+            <strong className="text-zinc-900 dark:text-white">Manual mode active</strong> — edit your workloads in Step 2 below and click{" "}
+            <strong className="text-zinc-900 dark:text-white">Calculate Savings</strong>.
+          </span>
         </div>
       )}
 
       {fallbackNotice && (
         <div
           role="status"
-          className="mt-4 flex items-start gap-2.5 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950"
+          className="mt-4 flex items-start gap-2.5 rounded-2xl border border-amber-200/80 bg-amber-50/80 px-4 py-2.5 text-sm text-amber-950 backdrop-blur-md dark:border-amber-400/30 dark:bg-amber-500/15 dark:text-amber-100"
         >
           <AlertTriangle
-            className="mt-0.5 h-4 w-4 shrink-0 text-amber-700"
+            className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300"
             aria-hidden="true"
           />
           <div>
@@ -104,7 +118,7 @@ export function PlainEnglishIntake({
       {errorMessage && (
         <div
           role="alert"
-          className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-900"
+          className="mt-4 rounded-2xl border border-red-200/80 bg-red-50/80 px-4 py-2.5 text-sm text-red-900 backdrop-blur-md dark:border-red-400/30 dark:bg-red-500/15 dark:text-red-100"
         >
           {errorMessage}
         </div>
@@ -114,40 +128,43 @@ export function PlainEnglishIntake({
         <div className="flex items-center justify-between">
           <label
             htmlFor="plain-english-input"
-            className="text-sm font-medium text-zinc-900"
+            className="text-xs font-medium text-zinc-700 dark:text-zinc-300"
           >
-            Describe your LLM workloads
+            Workload description
           </label>
           <button
             type="button"
+            suppressHydrationWarning
             onClick={onUseSamplePrompt}
-            className="text-xs font-medium text-indigo-700 hover:text-indigo-900 underline underline-offset-2"
+            className="text-xs font-medium text-indigo-600 transition-colors hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300"
           >
-            Insert sample description
+            Insert sample
           </button>
         </div>
         <textarea
           id="plain-english-input"
           rows={3}
           maxLength={MAX_CHARS}
+          suppressHydrationWarning
           disabled={!aiEnabled || isLoading}
           value={description}
           onChange={(e) => onDescriptionChange(e.target.value)}
           placeholder='Example: "We run a support bot on GPT-4-class models, about 40k chats a month, long system prompt, and a nightly job that tags 200k tickets."'
-          className="mt-2 block w-full rounded-lg border border-zinc-300 bg-white px-3.5 py-2.5 text-sm text-zinc-950 placeholder:text-zinc-500 focus:border-indigo-600 focus:outline-2 focus:outline-indigo-600/20 disabled:cursor-not-allowed disabled:bg-zinc-100 disabled:text-zinc-500"
+          className="liquid-input mt-1.5 block w-full rounded-2xl px-4 py-3 text-sm text-zinc-950 placeholder:text-zinc-400 disabled:cursor-not-allowed disabled:opacity-60 dark:text-zinc-100 dark:placeholder:text-zinc-500"
         />
-        <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-zinc-600 tabular-nums">
-            {remaining.toLocaleString()} characters remaining (max {MAX_CHARS.toLocaleString()}). AI only extracts fields — all cost math is deterministic code.
+        <div className="mt-3 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">
+            {remaining.toLocaleString()} chars left · AI only fills the form; all pricing math is deterministic.
           </p>
           <button
             type="button"
+            suppressHydrationWarning
             disabled={!aiEnabled || isLoading || description.trim().length < 10}
             onClick={onExtract}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-zinc-950 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:bg-zinc-300 disabled:text-zinc-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+            className="liquid-btn-primary inline-flex items-center justify-center gap-2 rounded-full px-5 py-2 text-sm font-medium text-white transition-transform hover:scale-[1.01] disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:text-zinc-950"
           >
             <Sparkles className="h-4 w-4" aria-hidden="true" />
-            {isLoading ? "Extracting workload..." : "Extract Workload Fields"}
+            {isLoading ? "Extracting..." : "Extract Workload"}
           </button>
         </div>
       </div>

@@ -12,38 +12,38 @@ export function LeverChart({ report }: LeverChartProps) {
   const levers = [
     {
       key: "downgrade",
-      label: "1. Model Downgrade",
+      label: "1. Right-Size Model",
       sublabel: "Switch to cheapest model passing quality tier",
       amount: totals.downgradeSavings,
-      colorClass: "bg-indigo-600",
+      colorClass: "bg-gradient-to-r from-indigo-500 to-indigo-600",
     },
     {
       key: "routing",
-      label: "2. Smart Request Routing",
-      sublabel: "Send routine turns to companion small model",
+      label: "2. Route Simple Requests",
+      sublabel: "Send routine turns to a smaller companion model",
       amount: totals.routingSavings,
-      colorClass: "bg-sky-600",
+      colorClass: "bg-gradient-to-r from-sky-400 to-sky-600",
     },
     {
       key: "caching",
-      label: "3. Prompt Caching",
-      sublabel: "Cache repeated prefix on remaining target traffic",
+      label: "3. Cache Repeated Prompts",
+      sublabel: "Discount repeated prompt prefixes on target models",
       amount: totals.cachingSavings,
-      colorClass: "bg-emerald-600",
+      colorClass: "bg-gradient-to-r from-emerald-400 to-emerald-600",
     },
     {
       key: "batch",
-      label: "4. Async Batch Pricing",
-      sublabel: "50% off eligible deferred requests",
+      label: "4. Batch Overnight Jobs",
+      sublabel: "50% off eligible async requests",
       amount: totals.batchSavings,
-      colorClass: "bg-teal-600",
+      colorClass: "bg-gradient-to-r from-teal-400 to-teal-600",
     },
     {
       key: "meterline",
-      label: "5. Meterline Committed (+20%)",
-      sublabel: "Flat 20% discount applied on top of optimized spend",
+      label: "5. Meterline Bulk Rate (-20%)",
+      sublabel: "20% discount applied on top of optimized spend",
       amount: totals.meterlineAdditionalMonthlySavings,
-      colorClass: "bg-zinc-900",
+      colorClass: "bg-gradient-to-r from-zinc-700 to-zinc-950 dark:from-zinc-300 dark:to-white",
     },
   ];
 
@@ -56,59 +56,63 @@ export function LeverChart({ report }: LeverChartProps) {
   return (
     <section
       aria-labelledby="lever-chart-heading"
-      className="rounded-xl border border-zinc-200 bg-white p-5 shadow-xs sm:p-6"
+      className="liquid-glass rounded-3xl p-5 sm:p-6"
     >
       <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
         <h3
           id="lever-chart-heading"
-          className="text-base font-semibold text-zinc-950"
+          className="text-base font-semibold text-zinc-950 dark:text-white"
         >
-          Savings Contribution by Optimization Lever
+          Where Your Savings Come From
         </h3>
-        <span className="text-xs font-medium text-zinc-600">
-          Sequential waterfall — zero double-counting
+        <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+          Sequential steps · zero double-counting
         </span>
       </div>
 
-      {/* Baseline vs Optimized Stacked Comparison */}
-      <div className="mt-5 space-y-2.5 rounded-lg border border-zinc-100 bg-zinc-50 p-4">
-        <div className="flex items-center justify-between text-xs font-medium text-zinc-700">
-          <span>Current Monthly Baseline</span>
-          <span className="font-mono tabular-nums text-zinc-950">
-            {formatUsd(totals.currentMonthlySpend)}/mo
-          </span>
-        </div>
-        <div className="h-3 w-full overflow-hidden rounded-full bg-zinc-200">
-          <div
-            className="h-full rounded-full bg-zinc-500"
-            style={{ width: "100%" }}
-          />
+      {/* Baseline vs Optimized Comparison */}
+      <div className="liquid-glass-subtle mt-4 space-y-3 rounded-2xl p-4">
+        <div>
+          <div className="flex items-center justify-between text-xs font-medium text-zinc-600 dark:text-zinc-300">
+            <span>Current Monthly Bill</span>
+            <span className="font-mono font-semibold tabular-nums text-zinc-950 dark:text-white">
+              {formatUsd(totals.currentMonthlySpend)}/mo
+            </span>
+          </div>
+          <div className="mt-1.5 h-2.5 w-full overflow-hidden rounded-full bg-zinc-950/8 dark:bg-white/10">
+            <div
+              className="h-full rounded-full bg-zinc-400/90 dark:bg-zinc-500"
+              style={{ width: "100%" }}
+            />
+          </div>
         </div>
 
-        <div className="mt-3 flex items-center justify-between text-xs font-medium text-zinc-700">
-          <span>Optimized Self-Serve Spend (after Levers 1–4)</span>
-          <span className="font-mono tabular-nums font-semibold text-emerald-700">
-            {formatUsd(totals.optimisedMonthlySpend)}/mo (
-            {totals.savingsPercent}% saved)
-          </span>
-        </div>
-        <div
-          className="flex h-3 w-full overflow-hidden rounded-full bg-zinc-200"
-          role="img"
-          aria-label={`Optimized spend is ${formatUsd(totals.optimisedMonthlySpend)} compared to ${formatUsd(totals.currentMonthlySpend)} baseline`}
-        >
+        <div>
+          <div className="flex items-center justify-between text-xs font-medium text-zinc-600 dark:text-zinc-300">
+            <span>Optimized Monthly Bill</span>
+            <span className="font-mono font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
+              {formatUsd(totals.optimisedMonthlySpend)}/mo (
+              {totals.savingsPercent}% saved)
+            </span>
+          </div>
           <div
-            className="h-full bg-emerald-600 transition-all"
-            style={{
-              width: `${Math.max(
-                2,
-                Math.min(
-                  100,
-                  (totals.optimisedMonthlySpend / maxSpend) * 100
-                )
-              )}%`,
-            }}
-          />
+            className="mt-1.5 flex h-2.5 w-full overflow-hidden rounded-full bg-zinc-950/8 dark:bg-white/10"
+            role="img"
+            aria-label={`Optimized spend is ${formatUsd(totals.optimisedMonthlySpend)} compared to ${formatUsd(totals.currentMonthlySpend)} baseline`}
+          >
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-emerald-600 transition-all"
+              style={{
+                width: `${Math.max(
+                  2,
+                  Math.min(
+                    100,
+                    (totals.optimisedMonthlySpend / maxSpend) * 100
+                  )
+                )}%`,
+              }}
+            />
+          </div>
         </div>
       </div>
 
@@ -123,18 +127,22 @@ export function LeverChart({ report }: LeverChartProps) {
             <div key={lever.key}>
               <div className="flex items-baseline justify-between gap-4">
                 <div>
-                  <span className="text-sm font-medium text-zinc-900">
+                  <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
                     {lever.label}
                   </span>
-                  <span className="ml-2 hidden text-xs text-zinc-600 sm:inline">
+                  <span className="ml-2 hidden text-xs text-zinc-500 dark:text-zinc-400 sm:inline">
                     {lever.sublabel}
                   </span>
                 </div>
-                <span className="shrink-0 font-mono text-sm font-semibold tabular-nums text-zinc-950">
+                <span
+                  className={`shrink-0 font-mono text-sm font-semibold tabular-nums ${
+                    lever.amount > 0 ? "text-zinc-950 dark:text-white" : "text-zinc-400 dark:text-zinc-500"
+                  }`}
+                >
                   {lever.amount > 0 ? `-${formatUsd(lever.amount)}/mo` : "$0/mo"}
                 </span>
               </div>
-              <div className="mt-1.5 h-2.5 w-full overflow-hidden rounded-full bg-zinc-100">
+              <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-zinc-950/6 dark:bg-white/10">
                 <div
                   className={`h-full rounded-full ${lever.colorClass}`}
                   style={{ width: `${widthPct}%` }}
@@ -145,14 +153,17 @@ export function LeverChart({ report }: LeverChartProps) {
         })}
       </div>
 
-      <p className="mt-5 border-t border-zinc-100 pt-3.5 text-xs leading-relaxed text-zinc-600">
-        <strong>How double-counting is prevented:</strong> Prompt caching is
-        calculated only on the remaining tokens of your <em>recommended</em>{" "}
-        models (never at the replaced flagship rate). Routing applies only if
-        your recommended model is Tier 1 or Tier 2. Batch discounts apply on the
-        post-cache cost of deferred requests (respecting providers where batch
-        and caching do not stack).
-      </p>
+      <details className="mt-5 border-t border-white/70 pt-3.5 text-xs text-zinc-600 dark:border-white/10 dark:text-zinc-400">
+        <summary className="cursor-pointer font-medium text-zinc-700 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white">
+          How we prevent double-counting
+        </summary>
+        <p className="mt-2 leading-relaxed">
+          Prompt caching is calculated only on remaining tokens of your{" "}
+          <em>recommended</em> models (never at replaced flagship rates). Routing
+          only applies when the recommended model is Tier 1 or Tier 2, and batch
+          discounts respect providers where batch and caching do not stack.
+        </p>
+      </details>
     </section>
   );
 }
