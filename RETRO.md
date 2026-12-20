@@ -1,6 +1,6 @@
 # Project Retrospective (`RETRO.md`)
 
-*(Initial Day 1 retrospective — update after completing Days 2–6 deployment, Lighthouse verification, and 3 real customer interviews.)*
+*(Updated through Day 5 — deployment, Neon integration, and mobile Lighthouse verification are complete; update again after completing 3 real customer interviews in `CUSTOMER_CONVERSATIONS.md` and Day 6 wrap-up.)*
 
 ## 1. The hardest bug you hit, and how you found it: what you suspected, what you tried, what worked.
 
@@ -25,8 +25,8 @@ I built Day 1 using Antigravity (Google DeepMind's agentic coding assistant) for
 
 ## 5. Self-rating from 1 to 10 on discipline, code quality, design sense, problem-solving, and product thinking, with one sentence of reasoning each.
 
-- **Discipline (7/10):** Shipped the complete end-to-end architecture, CI, and 13 tests on Day 1, though remaining points depend on maintaining daily commits, live deployment verification, and real user interviews across Days 2–6.
+- **Discipline (7/10):** Shipped the end-to-end architecture, CI, live Neon + Vercel deployment (`https://tokenmeter-gamma.vercel.app`), and 28 passing unit tests across Days 1–4, with final points depending on completing the 3 real customer interviews and Day 6 demo/wrap-up.
 - **Code quality (9/10):** Clean separation between pure domain math (`src/lib/engine/calculator.ts`), strict Zod schemas, resilient DB/email adapters, and React 19 components passing strict ESLint and `tsc --noEmit` with zero errors.
-- **Design sense (8/10):** Crisp engineering-ledger visual hierarchy with tabular monospace numbers, lightweight accessible SVG/bar visuals, and conditional UX cards that avoid dark patterns—pending live mobile Lighthouse validation.
+- **Design sense (8/10):** Crisp engineering-ledger visual hierarchy with tabular monospace numbers, lightweight accessible SVG/bar visuals, and conditional UX cards that avoid dark patterns—verified with `100` Performance / `100` Accessibility / `100` Best Practices / `100` SEO on mobile Lighthouse (`/`).
 - **Problem-solving (9/10):** Caught and solved Windows WDAC native SWC blocks via official WASM fallback, Next.js 16 Cache Components Suspense rules, and the SQL budget-cap concurrency edge case cleanly.
-- **Product thinking (8/10):** Designing the explicit `"AI inferred"` review gate before cost calculation, honest `<$50/mo` no-fake-savings path, and privacy-stripped public `/r/[slug]` OG cards directly reinforces user trust—with real customer interview learnings still to integrate over Days 2–5.
+- **Product thinking (8/10):** Designing the explicit `"AI inferred"` review gate before cost calculation, honest `<$50/mo` no-fake-savings path, and privacy-stripped public `/r/[slug]` OG cards directly reinforces user trust—with real customer interview learnings still to integrate once the 3 interviews in `CUSTOMER_CONVERSATIONS.md` are completed.

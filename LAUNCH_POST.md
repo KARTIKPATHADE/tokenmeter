@@ -27,7 +27,7 @@ If your stack is already under $50/mo savings, it says so honestly instead of in
 
 **5/5**
 Try it free (no API keys or signup required) and share your public `/r/[slug]` audit card with your team:
-`[Deployed URL]`
+https://tokenmeter-gamma.vercel.app
 
 ---
 

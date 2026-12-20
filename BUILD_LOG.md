@@ -66,12 +66,18 @@
 **Tomorrow:**
 - Record a 2–3 minute demo walkthrough video, conduct customer interviews for `CUSTOMER_CONVERSATIONS.md`, and optionally configure `OPENAI_API_KEY` / `RESEND_API_KEY`.
 
-## Day 5 — YYYY-MM-DD
-**Hours worked:** 0 (Upcoming)
-**Shipped today:** [TODO: Log Day 5 work and commit on calendar day 5]
-**Learned:** ...
-**Stuck on:** ...
-**Tomorrow:** ...
+## Day 5 — 2026-12-20
+**Hours worked:** 0.5
+**Shipped today:**
+- Replaced the `[Deployed URL]` placeholder in `LAUNCH_POST.md` with the live Vercel production URL (`https://tokenmeter-gamma.vercel.app`).
+- Updated `RETRO.md` to reflect verified Days 1–4 progress (live deployment, Neon Postgres + Object Storage + Realtime integration, 28 passing unit tests, and `100/100/100/100` mobile Lighthouse on `/`) while keeping customer interview status honest.
+- Verified the local Next.js 16 dev server (`http://localhost:3000`, preset cost breakdown, rate card expansion, and Neon Realtime live audit feed) and confirmed `npm run lint`, `npx tsc --noEmit`, and `npm test` (28/28 tests) pass cleanly.
+**Learned:**
+- Auditing docs and placeholders alongside local browser/CLI verification surfaced stale Day 1 draft markers (`RETRO.md`, `LAUNCH_POST.md`) without fabricating uncompleted external milestones.
+**Stuck on:**
+- Remaining external/user-gated tasks: conducting 3 real customer interviews (`CUSTOMER_CONVERSATIONS.md`), recording and linking the 2–3 minute demo video (`README.md`), and optionally adding `OPENAI_API_KEY` / `RESEND_API_KEY` / spot-check provider keys.
+**Tomorrow:**
+- Complete customer interviews (`CUSTOMER_CONVERSATIONS.md`), add demo video link (`README.md`), finalize `RETRO.md` and Day 6 log, and submit the GitHub repo + live Vercel URL.
 
 ## Day 6 — YYYY-MM-DD
 **Hours worked:** 0 (Upcoming)
